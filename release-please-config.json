@@ -5,6 +5,7 @@
       "release-type": "simple",
       "initial-version": "1.0.0",
       "package-name": "Evergreen Theme",
+      "component": "evergreen-theme",
       "version-file": "VERSION",
       "changelog-path": "docs/site/releases.md",
       "include-component-in-tag": false,
