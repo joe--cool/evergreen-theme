@@ -1,0 +1,13 @@
+{
+  "name": "{{ folder }}",
+  "displayName": {{ label|tojson }},
+  "version": "1.0.0",
+  "publisher": "evergreen-local",
+  "engines": {"vscode": "^1.75.0"},
+  "categories": ["Themes"],
+  "contributes": {"themes": [{
+    "label": {{ label|tojson }},
+    "uiTheme": "{{ 'vs-dark' if mode == 'dark' else 'vs' }}",
+    "path": "./theme.json"
+  }]}
+}

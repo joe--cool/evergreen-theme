@@ -1,0 +1,78 @@
+"""Run with Plotly installed. Opens an HTML figure in your browser."""
+
+from html import escape
+
+import plotly.graph_objects as go
+from plotly.subplots import make_subplots
+
+
+EXAMPLE = {{ example }}
+
+
+def make_figure():
+    """Replace categories with a small, aggregated result before plotting real data."""
+    # For example, aggregate Spark rows by the category you want to show and order
+    # the bounded result before collecting it. Map rows to label/value dictionaries.
+    # The simple chart uses six groups. The extended chart uses twelve.
+    series = EXAMPLE["categories"]
+    palettes = EXAMPLE["palettes"]
+    ink = EXAMPLE["foreground"]
+    fig = make_subplots(
+        rows=4,
+        cols=1,
+        row_heights=[0.28, 0.13, 0.13, 0.46],
+        vertical_spacing=0.07,
+        subplot_titles=("Categorical counts", "Sequential levels", "Diverging change", "Extended categorical · 12 groups"),
+    )
+    fig.add_trace(
+        go.Bar(
+            x=[item["label"] for item in series],
+            y=[item["value"] for item in series],
+            marker={"color": palettes["categorical"], "line": {"color": ink, "width": 1}},
+        ),
+        row=1,
+        col=1,
+    )
+    for row, family in enumerate(("sequential", "diverging"), 2):
+        values = EXAMPLE[family]
+        colors = palettes[family]
+        fig.add_trace(
+            go.Heatmap(
+                x=values,
+                z=[values],
+                colorscale=[(index / (len(colors) - 1), color) for index, color in enumerate(colors)],
+                zmin=values[0],
+                zmax=values[-1],
+                xgap=2,
+                showscale=False,
+            ),
+            row=row,
+            col=1,
+        )
+        fig.update_xaxes(tickmode="array", tickvals=values, row=row, col=1)
+        fig.update_yaxes(visible=False, row=row, col=1)
+    extended = EXAMPLE["categories_extended"]
+    fig.add_trace(
+        go.Bar(
+            y=[item["label"] for item in extended],
+            x=[item["value"] for item in extended],
+            orientation="h",
+            marker={"color": palettes["categorical_extended"], "line": {"color": ink, "width": 1}},
+        ),
+        row=4,
+        col=1,
+    )
+    fig.update_yaxes(autorange="reversed", row=4, col=1)
+    fig.update_layout(
+        title_text=escape(EXAMPLE["name"]),
+        height=950,
+        showlegend=False,
+        paper_bgcolor=EXAMPLE["background"],
+        plot_bgcolor=EXAMPLE["background"],
+        font_color=ink,
+    )
+    return fig
+
+
+if __name__ == "__main__":
+    make_figure().show(renderer="browser")

@@ -1,0 +1,58 @@
+{% set paint_scope = 'hero' if art_panorama else 'compact' if art_thumbnail else 'default' %}
+<svg class="landscape" data-artwork="after-hours-stage"{% if art_id %} id="{{ art_id }}"{% endif %} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 390" aria-hidden="true" focusable="false"
+  {% if art_panorama %}preserveAspectRatio="xMidYMid slice"{% elif art_thumbnail %}preserveAspectRatio="xMaxYMid slice"{% endif %}>
+  <defs>
+    <linearGradient id="after-hours-stage-floor-{{ paint_scope }}" x2="0" y2="1">
+      <stop offset="0" stop-color="color-mix(in srgb, var(--p-muted) 55%, var(--p-background))"/>
+      <stop offset="1" stop-color="color-mix(in srgb, var(--p-background) 84%, var(--p-foreground))"/>
+    </linearGradient>
+    <linearGradient id="after-hours-stage-beam-{{ paint_scope }}" x2="0" y2="1">
+      <stop offset="0" stop-color="color-mix(in srgb, var(--scene-snow) 72%, var(--p-yellow))" stop-opacity="0.47"/>
+      <stop offset="1" stop-color="var(--p-yellow)" stop-opacity="0.09"/>
+    </linearGradient>
+    <radialGradient id="after-hours-stage-varnish-{{ paint_scope }}" cx=".33" cy=".25" r=".7">
+      <stop offset="0" stop-color="color-mix(in srgb, var(--scene-snow) 27%, var(--p-orange))"/>
+      <stop offset="0.48" stop-color="var(--p-orange)"/>
+      <stop offset="1" stop-color="color-mix(in srgb, var(--p-background) 66%, var(--p-orange))"/>
+    </radialGradient>
+    <radialGradient id="after-hours-stage-pool-{{ paint_scope }}">
+      <stop offset="0" stop-color="color-mix(in srgb, var(--scene-snow) 48%, var(--p-yellow))" stop-opacity="0.56"/>
+      <stop offset="1" stop-color="var(--p-yellow)" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <path d="M0 0h1000v390H0z" fill="color-mix(in srgb, var(--p-background) 79%, var(--p-purple))"/>
+  <path d="M0 0h1000v44H0z" fill="color-mix(in srgb, var(--p-muted) 58%, var(--p-background))"/>
+  <path d="M0 44h150c-22 66-103 135-105 219l-45 33zm1000 0H864c27 77 95 143 96 221l40 25z"
+    fill="color-mix(in srgb, var(--p-purple) 46%, var(--p-surface))"/>
+  <path d="M24 45c18 64 17 116 7 183m32-183c10 55-12 105-18 136m48-136c-1 26-12 66-28 95m853-95c14 62 38 88 42 141m-15-141c13 38 30 93 31 163m-3-163 18 149"
+    fill="none" stroke="var(--p-background)" stroke-width="9" opacity=".43"/>
+  <path d="M441 42h40l229 265H362z" fill="var(--p-accent)" opacity=".18"/>
+  <path d="M456 48h18l189 264H431z" fill="var(--p-accent)" opacity=".15"/>
+  <path d="M798 44h27l121 262H565z" fill="url(#after-hours-stage-beam-{{ paint_scope }})"/>
+  <path d="M422 43h74l-12 31h-49zm353 0h62l-11 31h-47z"
+    fill="var(--p-foreground)" stroke="var(--p-background)" stroke-width="2"/>
+  <path d="M437 67h45m302 2h40" fill="none" stroke="var(--p-yellow)" stroke-width="5" stroke-linecap="round"/>
+  <path d="M0 318l1000-16v88H0z" fill="url(#after-hours-stage-floor-{{ paint_scope }})"/>
+  <path d="M0 322l1000-18M0 358l1000-17m-932 49 266-67m290 67-62-74m366 74L768 312"
+    fill="none" stroke="var(--p-muted)" stroke-width="2" opacity=".68"/>
+  <ellipse cx="566" cy="318" rx="146" ry="23" fill="var(--p-accent)" opacity=".22"/>
+  <ellipse cx="757" cy="313" rx="123" ry="17" fill="url(#after-hours-stage-pool-{{ paint_scope }})"/>
+  <path d="M478 337c55-13 111-14 151-6s111 10 155-4l24 6c-95 28-225 21-330 7z"
+    fill="var(--p-background)" opacity=".49"/>
+  <path d="M605 313c10-10 48-9 61 1l91 30c8 6 5 8-14 7l-101-13c-38-2-63-9-37-25zm169 11 62 15-5 3-64-11z"
+      fill="var(--p-background)" opacity=".68"/>
+  <path d="M600 165c5-12 22-16 32-7 11 9 3 24 8 33 6 13 27 13 39 26 17 20 8 59-17 77-27 20-64 18-87-1-28-22-25-62-6-79 11-10 26-11 32-23 4-9-6-16-1-26z"
+    fill="url(#after-hours-stage-varnish-{{ paint_scope }})" stroke="var(--p-background)" stroke-width="3"/>
+  <path d="M573 230c-15 28-2 58 24 68 18 7 34 5 45 0" fill="none" stroke="var(--scene-snow)" stroke-width="2.5" stroke-linecap="round" opacity=".41"/>
+  <path d="M607 184l12-102 16 1-4 104-4 68h-17z"
+    fill="var(--p-foreground)" stroke="var(--p-background)" stroke-width="2"/>
+  <path d="M617 83l7-17 18 4-7 16z" fill="var(--p-foreground)"/>
+  <path d="M615 265h21m-11 21v44m-29-93c-9 4-14 15-13 25m80-27c8 2 11 12 10 21"
+    fill="none" stroke="var(--p-background)" stroke-width="4" stroke-linecap="round"/>
+  <path d="M620 253l6-165m-2 166 6-166m-2 167 5-167" fill="none" stroke="var(--p-yellow)" stroke-width="1"/>
+  <path d="M766 324l11-17 16 18m-16-18V176l39-24"
+    fill="none" stroke="var(--p-foreground)" stroke-width="4" stroke-linecap="round"/>
+  <path d="M812 153l13-7" fill="none" stroke="var(--p-accent)" stroke-width="9" stroke-linecap="round"/>
+  <path d="M850 322h78v-39l-78-18z" fill="var(--p-surface)" stroke="var(--p-foreground)" stroke-width="3"/>
+  <path d="M864 294h50m-53 10h53" fill="none" stroke="var(--p-muted)" stroke-width="2"/>
+</svg>

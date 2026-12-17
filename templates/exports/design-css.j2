@@ -1,0 +1,7 @@
+:root {
+  color-scheme: {{ design.mode }};
+{% for role, color in design.roles.items() %}  --evergreen-{{ role }}: {{ color }};
+{% endfor %}{% for family, items in design.ramps.items() %}{% for item in items %}  --evergreen-ramp-{{ family }}-{{ item.step }}: {{ item.color }};
+  --evergreen-ramp-{{ family }}-{{ item.step }}-ink: {{ item.ink }};
+{% endfor %}{% endfor %}{% for family, items in design.charts.items() %}{% for item in items %}  --evergreen-chart-{{ family|replace('_', '-') }}-{{ item.step }}: {{ item.color }};
+{% endfor %}{% endfor %}}

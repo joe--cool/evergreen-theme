@@ -1,0 +1,90 @@
+{% set recipe_help = {
+  'Balanced': 'Starts with the most represented colors in your images.',
+  'Muted': 'Softens the source colors.',
+  'Vivid': 'Makes source colors or tones bolder.',
+  'Varied': 'Uses another distinct source color, or varies tones when the image has one dominant color.'
+} %}
+{% set analysis = theme.source_analysis|default({}) %}
+{% set has_analysis = theme.source_refresh != 'unavailable' and analysis.method in ('normalized', 'ranked', 'mixed') %}
+{% set rendered = namespace(pairs=[], previews=[], shared_preview=false) %}
+<div class="studio-palette-options" data-palette-options>
+  {% if has_analysis and analysis.neutral %}
+  <p class="help">No strong hue was found. These palettes keep the core colors neutral or lightly tinted.</p>
+  {% endif %}
+  {% if theme.suggestions %}
+  <ul class="studio-recipes" aria-label="Palette suggestions">
+    {% for suggestion in theme.suggestions %}
+    {% set pair = (suggestion.light, suggestion.dark) %}
+    {% if pair not in rendered.pairs %}
+    {% set rendered.pairs = rendered.pairs + [pair] %}
+    {% set preview = (suggestion.light.accent, suggestion.light.background, suggestion.dark.accent, suggestion.dark.background) %}
+    {% set rendered.shared_preview = rendered.shared_preview or preview in rendered.previews %}
+    {% set rendered.previews = rendered.previews + [preview] %}
+    {% set shared = namespace(names=[]) %}
+    {% for alternative in theme.suggestions %}
+      {% if alternative.name != suggestion.name and alternative.light == suggestion.light and alternative.dark == suggestion.dark %}
+        {% set shared.names = shared.names + [alternative.name] %}
+      {% endif %}
+    {% endfor %}
+    <li class="studio-recipe">
+      <h3 class="studio-recipe-title">
+        {{ suggestion.name }}
+        <span class="studio-recipe-swatches" role="img" aria-label="Accent and Background in Light and Dark">
+          {% for appearance in ('light', 'dark') %}
+          <span class="studio-recipe-swatch" aria-hidden="true" title="{{ appearance|capitalize }} · Accent {{ suggestion[appearance].accent }} · Background {{ suggestion[appearance].background }}" style="--recipe-accent:{{ suggestion[appearance].accent }};--recipe-background:{{ suggestion[appearance].background }}"></span>
+          {% endfor %}
+        </span>
+      </h3>
+      <div>
+        {% if has_analysis and suggestion.name in recipe_help %}<p class="help">{{ recipe_help[suggestion.name] }}</p>{% endif %}
+        {% if shared.names %}<p class="help">Same colors as {{ shared.names|join(', ') }}.</p>{% endif %}
+      </div>
+      <button type="button" class="button" data-suggestion="{{ loop.index0 }}" aria-pressed="false" hidden>Apply {{ suggestion.name }}</button>
+    </li>
+    {% endif %}
+    {% endfor %}
+  </ul>
+  {% if rendered.shared_preview %}<p class="help">Some choices share a preview color for these images. Compare the full palettes.</p>{% endif %}
+  {% if analysis.version|default(0) >= 4 and analysis.method == 'normalized' %}
+  <p class="help">The difference between suggestions depends on the colors in your images. Compare both Light and Dark.</p>
+  {% endif %}
+  {% endif %}
+  {% if has_analysis %}
+  <details class="studio-source-evidence" data-source-evidence>
+    <summary>How these colors were chosen</summary>
+    {% if analysis.method == 'ranked' %}
+      <p class="help">Uses previously sampled swatches. Color coverage is unavailable for those images.</p>
+    {% elif analysis.method == 'mixed' %}
+      <p class="help">Uses measured colors from stored images and previously sampled swatches where images are unavailable.</p>
+    {% else %}
+      <p class="help">Uses the stored copies of your inspiration images. Percentages estimate the share of sampled pixels.</p>
+    {% endif %}
+    {% if analysis.families %}
+    <ul class="studio-evidence-colors" aria-label="Source colors">
+      {% for family in analysis.families %}
+      <li>
+        <span class="studio-evidence-color" style="--evidence-color:{{ family.color }}" aria-hidden="true"></span>
+        <code>{{ family.color }}</code>
+        {% if analysis.method == 'normalized' and family.coverage is not none %}<span>{{ (family.coverage * 100)|round|int }}%</span>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    <p class="help studio-evidence-note">Choose a role after applying a suggestion to see its source.
+      {% if analysis.version|default(0) >= 5 and analysis.method == 'normalized' %}A color from a small, consistent region can support an individual role.{% endif %}
+      {% if analysis.version|default(0) >= 4 and analysis.method == 'normalized' %}A smaller source color can support a role even when another color leads the palette.{% endif %}
+      {% if analysis.version|default(0) >= 3 %}Names like Green and Cyan identify slots used by apps. A slot can use a different color when that hue is absent in the images.
+      {% else %}Some roles use a color generated for that role.{% endif %}
+    </p>
+  </details>
+  {% elif theme.source_refresh == 'unavailable' or theme.suggestions %}
+  <p class="help"><a href="#add-images">Add an inspiration image</a> to get new suggestions. Your saved colors are unchanged.</p>
+  {% endif %}
+  {% if theme.samples %}
+  <div class="samples" role="group" aria-label="Sampled colors" data-studio-samples hidden>
+    {% for color in theme.samples %}
+    <button class="sample" type="button" data-sample="{{ color }}" style="background:{{ color }}" aria-label="Apply sampled {{ color }}" title="{{ color }}"></button>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>

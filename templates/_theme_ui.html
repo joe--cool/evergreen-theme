@@ -1,0 +1,26 @@
+{% macro palette_style(colors) -%}
+  {%- for role, value in colors.items() -%}--p-{{ role }}:{{ value }};{%- endfor -%}
+{%- endmacro %}
+{% macro chrome_style(colors) -%}
+  {%- for role, value in colors.items() -%}--chrome-{{ role }}:{{ value }};{%- endfor -%}
+{%- endmacro %}
+{% macro preview(theme, art_template, inherit_palette=false, mode='dark', artwork_id=none) %}
+{% set artwork %}{% with art_thumbnail=inherit_palette, art_id=artwork_id %}{% include art_template %}{% endwith %}{% endset %}
+<div class="theme-preview" data-preview data-appearance="{{ mode }}" {% if not inherit_palette %}style="{{ palette_style(theme[mode]) }}"{% endif %}>
+  {% if not inherit_palette %}{{ artwork }}{% endif %}
+  <div class="preview-copy">
+    <h3 data-preview-title>{{ 'preview.js' if inherit_palette else theme.name }}</h3>
+    <pre><code><span class="code-comment">// Apply the selected theme</span>
+<span class="code-key">const</span> theme = <span class="code-text">"current"</span>;
+<span class="code-selection"><span class="code-key">return</span> render(theme);</span></code></pre>
+    <p class="preview-status"><span aria-hidden="true">✓</span> No errors</p>
+  </div>
+  {% if inherit_palette %}{{ artwork }}{% endif %}
+</div>
+{% endmacro %}
+{% macro modes(mode='dark', label='Theme appearance') %}
+<div class="choice-list studio-modes" role="group" aria-label="{{ label }}">
+  <button class="button" type="button" data-mode="light" aria-pressed="{{ (mode == 'light')|tojson }}">Light</button>
+  <button class="button" type="button" data-mode="dark" aria-pressed="{{ (mode == 'dark')|tojson }}">Dark</button>
+</div>
+{% endmacro %}

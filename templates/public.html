@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "_theme_ui.html" import palette_style, chrome_style, preview with context %}
+{% set theme_appearance = initial_mode %}
+{% set brand_colors = theme[initial_mode] %}
+{% block title %}{{ theme.name }} · Evergreen Theme{% endblock %}
+{% block browser_color %}{{ theme[initial_mode].background }}{% endblock %}
+{% block body_attributes %} class="public-theme theme-scoped" data-public-theme data-appearance="{{ initial_mode }}" style="{{ palette_style(theme[initial_mode]) }}{{ chrome_style(chrome[initial_mode]) }}"{% endblock %}
+{% block brand_href %}{{ '/#library' if author_host else url_for('index', mode=linked_mode) }}{% endblock %}
+{% block brand_attributes %}{% if not author_host %} data-theme-mode{% endif %}{% endblock %}
+{% block content %}
+<section class="theme-hero" aria-labelledby="theme-title">
+  <div class="theme-hero-art">
+    {% with art_panorama=true %}{% include art_template %}{% endwith %}
+  </div>
+  <div class="wrap theme-hero-content">
+    <p class="kicker">{{ 'Sample theme' if theme.preset else 'Color theme' }}</p>
+    <h1 id="theme-title">{{ theme.name }}</h1>
+    {% if theme.description %}<p class="theme-description">{{ theme.description }}</p>{% endif %}
+  </div>
+</section>
+<div class="wrap theme-showcase">
+  <div class="public-grid">
+    <section class="stack" aria-labelledby="interface-preview">
+      <h2 id="interface-preview">Interface preview</h2>
+      {{ preview(theme, art_template, inherit_palette=true, mode=initial_mode) }}
+    </section>
+    <section class="stack" aria-labelledby="theme-palette">
+      <h2 id="theme-palette">Palette</h2>
+      <div class="panel public-swatches" data-public-swatches>
+        {% for role in preview_roles %}
+        {% set color = theme[initial_mode][role] %}
+        <div class="public-swatch" data-swatch-role="{{ role }}"><i style="background:{{ color }}" aria-hidden="true"></i><span>{{ role|title }}<br><code>{{ color }}</code></span></div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+  <section class="theme-band">
+    <h2>Use this theme</h2>
+    <p class="help">Install the theme in your apps or explore its design colors and examples.</p>
+    <div class="actions">
+      <a class="button" href="{{ url_for('theme_downloads', slug=theme.slug, mode=linked_mode) }}" data-theme-mode>Downloads</a>
+      <a class="button" href="{{ url_for('theme_design', slug=theme.slug, mode=linked_mode) }}" data-theme-mode>Design guide</a>
+      {% if can_edit_theme %}<a class="button" href="{{ url_for('editor', slug=theme.slug, mode=initial_mode) }}" data-theme-mode>Edit theme</a>{% endif %}
+    </div>
+  </section>
+  {% if theme.photos %}
+  <section class="theme-band">
+    <h2 id="wallpapers">Wallpapers</h2>
+    {% include '_wallpaper_gallery.html' %}
+  </section>
+  {% endif %}
+</div>
+<script id="theme-data" type="application/json">{{ theme|tojson }}</script>
+<script id="theme-chrome" type="application/json">{{ chrome|tojson }}</script>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='colors.js') }}" defer></script><script src="{{ url_for('static', filename='theme.js') }}" defer></script>{% endblock %}

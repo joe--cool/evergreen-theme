@@ -1,0 +1,9 @@
+<div class="wallpaper-grid">
+  {% for photo in theme.photos %}
+  <figure>
+    <div class="wallpaper-media"><img src="{{ photo.thumbnail }}" alt="Wallpaper for {{ theme.name }}" loading="lazy"></div>
+    <figcaption>{{ photo.attribution }}</figcaption>
+    <a href="{{ photo.url }}?download=1" class="button">Download wallpaper</a>
+  </figure>
+  {% endfor %}
+</div>

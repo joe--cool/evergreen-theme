@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+{% from "_theme_ui.html" import palette_style, chrome_style with context %}
+{% set theme_appearance = mode %}
+{% set brand_colors = theme[mode] %}
+{% block title %}{{ theme.name }} Design guide · Evergreen Theme{% endblock %}
+{% block browser_color %}{{ theme[mode].background }}{% endblock %}
+{% block body_attributes %} class="entry-theme theme-scoped design-page" data-appearance="{{ appearance }}" style="{{ palette_style(theme[mode]) }}{{ chrome_style(chrome) }}"{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='design.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='file-explorer.css') }}">{% endblock %}
+{% block content %}
+{% set theme_page = url_for('show_public', slug=theme.slug, mode=linked_mode) if author_host else url_for('index', mode=linked_mode) %}
+<div class="wrap design-layout">
+  <header class="design-intro" data-appearance-refresh="design-intro">
+    <div>
+      <a class="kicker downloads-back" href="{{ theme_page }}">View {{ theme.name }}</a>
+      <h1>Design guide</h1>
+      <p>Find colors for a page, check that text is easy to read, or use <strong>{{ theme.name }}</strong> in a chart.</p>
+      {% if not theme.published %}<p class="help">Private draft · This guide uses the last saved colors.</p>{% endif %}
+      <p class="help design-app-link"><a href="{{ url_for('theme_downloads', slug=theme.slug, mode=linked_mode) }}">Application downloads for {{ theme.name }}</a></p>
+    </div>
+    <figure class="download-sample" style="{{ palette_style(design.roles) }}">
+      {% include art_template %}
+      <figcaption>
+        <span>{{ theme.name }} · {{ mode|title }}</span>
+        <span class="card-swatches" aria-hidden="true">
+          {% for swatch in design.charts.categorical %}<span style="background:{{ swatch.color }}"></span>{% endfor %}
+        </span>
+      </figcaption>
+    </figure>
+  </header>
+
+  <nav class="download-jumps" aria-label="Design guide sections">
+    <a href="#roles">UI colors</a>
+    <a href="#ramps">Tonal ramps</a>
+    <a href="#ui-example">UI example</a>
+    <a href="#contrast">Contrast</a>
+    <a href="#charts">Charts</a>
+    <a href="#design-files">Files and examples</a>
+  </nav>
+
+  <section class="design-section" data-appearance-refresh="design-roles" aria-labelledby="roles">
+    <h2 id="roles">UI colors</h2>
+    <p>A role is a name for a color’s job. Background and Surface are for pages and panels. Foreground is the main text color, and Accent can highlight an action.</p>
+    <div class="design-role-grid">
+      {% for group, keys in [('Surfaces',['background','surface']), ('Text',['foreground','muted']), ('Accent',['accent']), ('Semantic colors',['red','orange','yellow','green','cyan','blue','purple'])] %}
+        <section class="panel design-roles">
+          <h3>{{ group }}</h3>
+          <ul>
+            {% for key in keys %}
+              <li><span class="role-swatch" style="--swatch:{{ design.roles[key] }}" aria-hidden="true"></span><span>{{ key|title }}</span> <code>{{ design.roles[key] }}</code></li>
+            {% endfor %}
+          </ul>
+        </section>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="design-section" data-appearance-refresh="design-ramps" aria-labelledby="ramps">
+    <h2 id="ramps">Tonal ramps</h2>
+    <p>A tone is a lighter or darker shade of a color. Each row runs from lighter 100 to darker 900. Open a row for exact color values and its suggested text color, called ink.</p>
+    <p class="help">Closest neutral steps for the saved roles in {{ mode|title }} mode:
+      {% for role, step in design.neutral_roles.items() %}{{ role|title }} {{ step }}{% if not loop.last %} · {% endif %}{% endfor %}.
+    </p>
+    <div class="design-ramps">
+      {% for family, steps in design.ramps.items() %}
+        <details class="design-ramp"{% if family in ('neutral', 'accent') %} open{% endif %}>
+          <summary>
+            <span>{{ family|title }}</span>
+            <span class="design-ramp-strip" aria-hidden="true">
+              {% for swatch in steps %}<i style="--swatch:{{ swatch.color }}"></i>{% endfor %}
+            </span>
+          </summary>
+          <ol>
+            {% for swatch in steps %}
+              <li style="--swatch:{{ swatch.color }};--ink-on:{{ swatch.ink }}">
+                <strong>{{ swatch.step }}</strong><code>{{ swatch.color }}</code>
+                <small>Ink {{ swatch.ink }}<br>{{ ratio_text(swatch.ink_ratio) }}:1</small>
+              </li>
+            {% endfor %}
+          </ol>
+        </details>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="design-section" data-appearance-refresh="design-ui-example" aria-labelledby="ui-example">
+    <h2 id="ui-example">Interface example</h2>
+    <p>Trail conditions is a fictional example of a page with a panel, a selected row, and a main action. Choose a route to see its selection change. The radio button and outline show your choice. Open, Caution, and Closed describe the route’s status.</p>
+    {% set base_index = 0 if mode == 'light' else 8 %}
+    {% set panel_index = 1 if mode == 'light' else 7 %}
+    {% set roles = [('Canvas', 'neutral', base_index), ('Panel', 'neutral', panel_index), ('Selected row', 'accent', panel_index), ('Action', 'accent', 4), ('Open', 'green', panel_index), ('Caution', 'yellow', panel_index), ('Closed', 'red', panel_index)] %}
+    {% set canvas = design.ramps.neutral[base_index] %}
+    {% set panel = design.ramps.neutral[panel_index] %}
+    {% set selected = design.ramps.accent[panel_index] %}
+    {% set action = design.ramps.accent[4] %}
+    <div class="design-ui-grid">
+      <div class="design-ui-example" data-ui-example style="--example-canvas:{{ canvas.color }};--example-canvas-ink:{{ canvas.ink }};--example-panel:{{ panel.color }};--example-panel-ink:{{ panel.ink }};--example-selected:{{ selected.color }};--example-selected-ink:{{ selected.ink }};--example-action:{{ action.color }};--example-action-ink:{{ action.ink }}">
+        <h3>Trail conditions</h3>
+        <fieldset>
+          <legend>Choose a route</legend>
+          {% for route, status, family in [('Forest loop','Open','green'), ('North ridge','Caution','yellow'), ('Creek crossing','Closed','red')] %}
+            {% set tone = design.ramps[family][panel_index] %}
+            <label class="design-ui-option">
+              <input type="radio" name="example-route" value="{{ family }}"{% if loop.first %} checked{% endif %}>
+              <span>{{ route }}</span>
+              <span class="design-ui-status" style="--status-tone:{{ tone.color }};--status-ink:{{ tone.ink }}">{{ status }}</span>
+            </label>
+          {% endfor %}
+        </fieldset>
+        <a class="button" href="#contrast">Check a color pair</a>
+      </div>
+      <details class="panel design-ui-recipe">
+        <summary>Exact colors and CSS tokens for this example</summary>
+        <dl>
+          {% for label, family, index in roles %}
+            {% set tone = design.ramps[family][index] %}
+            <div><dt>{{ label }}</dt><dd><span class="role-swatch" style="--swatch:{{ tone.color }}" aria-hidden="true"></span><span><strong>{{ family|title }} {{ tone.step }}</strong> <code>{{ tone.color }}</code><br><code>--evergreen-ramp-{{ family }}-{{ tone.step }}</code><br><small>Ink {{ tone.ink }} · {{ ratio_text(tone.ink_ratio) }}:1</small></span></dd></div>
+          {% endfor %}
+        </dl>
+        <p class="help">Add <code>-ink</code> to a ramp token for the suggested text color. Find the variables in <a href="#design-files">Files and examples</a>.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="design-section" data-appearance-refresh="design-contrast" aria-labelledby="contrast">
+    <h2 id="contrast">Contrast</h2>
+    <p>The contrast ratio tells you how far apart two colors are in brightness. If they have the same brightness, the ratio is 1:1. A higher ratio makes it easier to see text and important details.</p>
+    <ul class="design-contrast-targets">
+      <li><strong>4.5:1 for regular text</strong>, like a paragraph or a menu label.</li>
+      <li><strong>3:1 for large text</strong>, like a heading at 24px or about 19px if bold.</li>
+      <li><strong>3:1 for important graphical details</strong>, like a chart line against the plot behind it.</li>
+    </ul>
+    <h3>Try a text color on this theme’s background</h3>
+    <div class="design-role-grid design-contrast-worked">
+      {{ contrast_example_card('Hard to read', contrast_example.weak, contrast_example.background) }}
+      {{ contrast_example_card('Readable text', contrast_example.strong, contrast_example.background) }}
+    </div>
+    <p>Keep Background and swap the text color to {{ contrast_example.strong.role|title }}, as shown here. You can also change the color behind the text. Check the pair together before using it for body text or labels. Find the saved color tokens under <a href="#design-files">Files and examples</a>.</p>
+    <div class="design-pair panel" data-pair-checker hidden>
+      <h3>Check your own pair</h3>
+      <div class="design-pair-controls">
+        <div><label for="pair-foreground">Text color</label><select id="pair-foreground" data-pair-foreground>{{ color_options(design, 'foreground') }}</select></div>
+        <div><label for="pair-background">Color behind the text</label><select id="pair-background" data-pair-background>{{ color_options(design, 'background') }}</select></div>
+      </div>
+      <div class="design-pair-example" data-pair-example aria-hidden="true">Sample text</div>
+      <p class="design-pair-result" data-pair-result role="status"></p>
+    </div>
+    <details class="design-contrast-reference">
+      <summary>Common color pairings and standards</summary>
+      <div class="design-table">
+        <table>
+          <caption>Common role pairings</caption>
+          <thead><tr><th scope="col">Pair</th><th scope="col">Ratio</th><th scope="col">Target</th></tr></thead>
+          <tbody>
+            {% for pair in design.contrast %}
+              <tr>
+                <th scope="row">{{ pair.label }}<br><small><code>{{ pair.foreground }}</code> on <code>{{ pair.background }}</code></small></th>
+                <td>{{ ratio_text(pair.ratio) }}:1</td>
+                <td>{{ 'Meets' if pair.passes else 'Below' }} {{ pair.minimum }}:1</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="help">Ratios are displayed to two decimals without rounding up.</p>
+      <p class="help"><a href="https://www.w3.org/TR/WCAG22/#contrast-minimum">WCAG 2.2 contrast minimum</a> · <a href="https://www.w3.org/TR/WCAG22/#non-text-contrast">Non-text contrast</a></p>
+    </details>
+  </section>
+
+  <section class="design-section" data-appearance-refresh="design-charts" aria-labelledby="charts">
+    <h2 id="charts">Chart palettes</h2>
+    <p>Choose a palette for the meaning of your data. The simple and extended charts show how to label six or twelve groups. For a crowded chart, also consider marker shapes or small multiples.</p>
+    {% if source_derived %}
+    <p>These palettes use the saved theme colors. Groups can share a hue or have similar tones. Use the labels and values alongside the colors, and keep markers or outlines where they help distinguish data.</p>
+    {% endif %}
+    <div class="design-chart-grid">
+      {% for kind in ('categorical','sequential','diverging') %}
+        {% set steps = design.charts[kind] %}
+        <figure class="panel design-chart">
+          <figcaption>
+            <h3>{{ 'Simple categorical' if kind == 'categorical' else kind|title }}</h3>
+            {% if kind == 'categorical' %}<p>Unordered groups, such as tree species.</p>
+            {% elif kind == 'sequential' %}<p>Ordered values, from low to high intensity.</p>
+            {% else %}<p>Values around a meaningful center, such as change from zero.</p>{% endif %}
+          </figcaption>
+          {% if kind == 'categorical' %}
+            <ol class="design-bars" aria-label="Example counts by species">
+              {% for swatch in steps %}
+                {% set species, amount = chart_groups[loop.index0] %}
+                <li><span>{{ species }}</span><span class="design-bars-track" style="--canvas:{{ design.roles.background }}"><i style="--swatch:{{ swatch.color }};--amount:{{ amount }}%" aria-hidden="true"></i></span><span>{{ amount }}</span></li>
+              {% endfor %}
+            </ol>
+          {% else %}
+            <ol class="design-chart-strip" aria-label="{{ 'Intensity from low to high' if kind == 'sequential' else 'Change from negative to positive' }}">
+              {% for swatch in steps %}
+                <li style="--swatch:{{ swatch.color }};--ink-on:{{ swatch.ink }}">{{ swatch.step if kind == 'sequential' else swatch.step - 4 }}</li>
+              {% endfor %}
+            </ol>
+          {% endif %}
+          <details>
+            <summary>{{ steps|length }} colors · Canvas contrast</summary>
+            <ul class="design-chart-colors">
+              {% for swatch in steps %}
+                <li><span class="role-swatch" style="--swatch:{{ swatch.color }}" aria-hidden="true"></span><code>{{ swatch.color }}</code><span>{{ ratio_text(swatch.canvas_ratio) }}:1{% if not swatch.canvas_passes %} · Below 3:1{% endif %}</span></li>
+              {% endfor %}
+            </ul>
+          </details>
+        </figure>
+      {% endfor %}
+    </div>
+    {% if design.charts.categorical_extended %}
+    <figure class="panel design-chart design-extended-chart">
+      <figcaption>
+        <h3>Extended categorical</h3>
+        <p>Twelve labeled groups. The first six colors match the simple chart.</p>
+      </figcaption>
+      <ol class="design-bars design-bars-extended" aria-label="Extended example counts by species">
+        {% for swatch in design.charts.categorical_extended %}
+          {% set species, amount = chart_groups[loop.index0] %}
+          <li><span>{{ species }}</span><span class="design-bars-track" style="--canvas:{{ design.roles.background }}"><i style="--swatch:{{ swatch.color }};--amount:{{ amount }}%" aria-hidden="true"></i></span><span>{{ amount }}</span></li>
+        {% endfor %}
+      </ol>
+      <details>
+        <summary>{{ design.charts.categorical_extended|length }} colors · Canvas contrast</summary>
+        <ul class="design-chart-colors">
+          {% for swatch in design.charts.categorical_extended %}
+            <li><span class="role-swatch" style="--swatch:{{ swatch.color }}" aria-hidden="true"></span><code>{{ swatch.color }}</code><span>{{ ratio_text(swatch.canvas_ratio) }}:1{% if not swatch.canvas_passes %} · Below 3:1{% endif %}</span></li>
+          {% endfor %}
+        </ul>
+      </details>
+    </figure>
+    {% endif %}
+    <p class="help">Canvas contrast measures each swatch against this theme’s background (<code>{{ design.roles.background }}</code>). Check how marks and neighboring colors actually meet in your chart.</p>
+  </section>
+
+  {% include "_design_files.html" %}
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='file-explorer.js') }}"></script><script src="{{ url_for('static', filename='colors.js') }}" defer></script><script src="{{ url_for('static', filename='design.js') }}" defer></script>{% endblock %}
+{% macro contrast_example_card(title, pair, background) %}
+  <figure class="panel design-worked-pair">
+    <figcaption><strong>{{ title }}</strong> · {{ ratio_text(pair.ratio) }}:1</figcaption>
+    <div class="design-pair-example" style="color:{{ pair.color }};background-color:{{ background }}" aria-hidden="true">Sample text</div>
+    <p>Text: {{ pair.role|title }} <code>{{ pair.color }}</code><br>Background: <code>{{ background }}</code></p>
+    <p class="help">{{ 'Meets' if pair.ratio >= 4.5 else 'Below' }} 4.5:1 for regular text.</p>
+  </figure>
+{% endmacro %}
+{% macro color_options(design, selected) %}
+  <optgroup label="Theme roles">
+    {% for role, color in design.roles.items() %}<option value="{{ color }}"{% if role == selected %} selected{% endif %}>{{ role|title }} · {{ color }}</option>{% endfor %}
+  </optgroup>
+  <optgroup label="Black and white">
+    <option value="#000000">Black · #000000</option>
+    <option value="#ffffff">White · #ffffff</option>
+  </optgroup>
+  {% for family, steps in design.ramps.items() %}
+    <optgroup label="{{ family|title }} ramp">
+      {% for swatch in steps %}<option value="{{ swatch.color }}">{{ family|title }} {{ swatch.step }} · {{ swatch.color }}</option>{% endfor %}
+    </optgroup>
+  {% endfor %}
+  {% for family, steps in design.charts.items() %}
+    <optgroup label="{{ family|replace('_', ' ')|title }} chart">
+      {% for swatch in steps %}<option value="{{ swatch.color }}">{{ family|replace('_', ' ')|title }} {{ swatch.step }} · {{ swatch.color }}</option>{% endfor %}
+    </optgroup>
+  {% endfor %}
+{% endmacro %}
+
+{% macro ratio_text(ratio) -%}
+  {{- "%.2f"|format((ratio * 100)|round(0, 'floor') / 100) -}}
+{%- endmacro %}

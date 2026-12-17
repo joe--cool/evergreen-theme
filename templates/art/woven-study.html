@@ -1,0 +1,63 @@
+{% set uid = 'woven-' ~ ('hero' if art_panorama else 'inset' if art_thumbnail else 'studio') %}
+<svg class="landscape" data-artwork="woven-study"{% if art_id %} id="{{ art_id }}"{% endif %} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 390" aria-hidden="true" focusable="false"
+  style="--fiber-light:var(--scene-snow);--fiber-shadow:color-mix(in srgb,var(--p-background) var(--scene-snow-weight,86%),var(--p-foreground));"
+  {% if art_panorama %}preserveAspectRatio="xMidYMid slice"{% elif art_thumbnail %}preserveAspectRatio="xMaxYMid slice"{% endif %}>
+  <defs>
+    <radialGradient id="{{ uid }}-table" cx=".5" cy=".38" r=".63">
+      <stop stop-color="color-mix(in srgb,var(--fiber-light) 45%,var(--p-surface))"/>
+      <stop offset="1" stop-color="color-mix(in srgb,var(--p-background) 73%,var(--p-muted))"/>
+    </radialGradient>
+    {% for role in ('blue', 'green', 'orange', 'purple') %}
+    <linearGradient id="{{ uid }}-{{ role }}"{% if role in ('orange', 'purple') %} x2="0" y2="1"{% endif %}>
+      <stop stop-color="color-mix(in srgb,var(--p-{{ role }}) 52%,var(--fiber-shadow))"/>
+      <stop offset=".17" stop-color="color-mix(in srgb,var(--p-{{ role }}) 49%,var(--fiber-light))"/>
+      <stop offset=".56" stop-color="color-mix(in srgb,var(--p-{{ role }}) 74%,var(--fiber-light))"/>
+      <stop offset=".88" stop-color="color-mix(in srgb,var(--p-{{ role }}) 70%,var(--fiber-shadow))"/>
+      <stop offset="1" stop-color="color-mix(in srgb,var(--p-{{ role }}) 44%,var(--fiber-shadow))"/>
+    </linearGradient>
+    {% endfor %}
+    <pattern id="{{ uid }}-warp-fiber" patternUnits="userSpaceOnUse" width="7" height="37">
+      <path d="M.5 0q1 11 .1 20T1 38m4-38Q6 16 5 29v9"
+        fill="none" stroke="var(--fiber-shadow)" stroke-width=".8" opacity=".34"/>
+      <path d="M2.7 1v11m.1 3q.9 11-.1 21m4-21v7m-6 5v6"
+        fill="none" stroke="var(--fiber-light)" stroke-width=".85" stroke-linecap="round" opacity=".58"/>
+    </pattern>
+    <pattern id="{{ uid }}-weft-fiber" href="#{{ uid }}-warp-fiber" patternTransform="rotate(90)"/>
+    <linearGradient id="{{ uid }}-fold-shadow" x2="0" y2="1">
+      <stop stop-color="var(--fiber-shadow)" stop-opacity=".48"/>
+      <stop offset="1" stop-color="var(--fiber-shadow)" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path d="M0 0h1000v390H0z" fill="url(#{{ uid }}-table)"/>
+  <path d="M417 17 926 12l31 378H394z" fill="var(--fiber-shadow)" opacity=".20"/>
+  <g transform="rotate(-3 675 194)">
+    <path d="M404 23q224-11 540 2l-4 348q-261 17-515-5z"
+      fill="color-mix(in srgb,var(--p-muted) 51%,var(--p-background))" stroke="var(--fiber-shadow)" stroke-opacity=".52" stroke-width="2"/>
+    {% for x, role in ((472,'blue'), (556,'green'), (640,'blue'), (724,'green'), (808,'blue')) %}
+    <g transform="translate({{ x }} 0)">
+      <path d="M0 15q3 46 0 98-3 71 1 132t-1 130q35 8 78 0-4-58-1-123 2-60-2-135t3-101q-35-8-78-1z"
+        fill="url(#{{ uid }}-{{ role }})"/>
+      <path d="M0 15q3 46 0 98-3 71 1 132t-1 130q35 8 78 0-4-58-1-123 2-60-2-135t3-101q-35-8-78-1z"
+        fill="url(#{{ uid }}-warp-fiber)"/>
+      <path d="M7 27 5 99m3 52-1 23m1 102v52" fill="none" stroke="var(--fiber-light)" stroke-width="1.1" opacity=".4"/>
+    </g>
+    {% endfor %}
+    {% for y, role, front, face in ((67,'orange',(472,640,808),'blue'), (147,'purple',(556,724),'green'), (225,'orange',(472,640,808),'blue'), (305,'purple',(556,724),'green')) %}
+    <g transform="translate(0 {{ y }})">
+      <path d="M415 10q91-9 160-3t137 0q125-6 206 4-10 22 0 54-83 6-195 0t-160 0q-72 7-150-2 4-21 2-53z" fill="var(--fiber-shadow)" opacity=".41"/>
+      <path d="M410 3q84-7 164-1 73 3 150-2 107-4 194 6-7 20 1 49-91 7-201 0-88-3-160 1-73 6-149-2 3-25 1-51z" fill="url(#{{ uid }}-{{ role }})"/>
+      <path d="M410 3q84-7 164-1 73 3 150-2 107-4 194 6-7 20 1 49-91 7-201 0-88-3-160 1-73 6-149-2 3-25 1-51z" fill="url(#{{ uid }}-weft-fiber)"/>
+      <path d="M410 8q-26 4-58 0m57 7q-32 8-67 2m68 8q-40 10-76 0m74 9q-36 8-57 3m59 8q-20 9-65 6m66-1q-23 11-49 9"
+        fill="none" stroke="var(--p-{{ role }})" stroke-width="1.6" stroke-linecap="round" opacity=".78"/>
+      {% for x in front %}
+      <g transform="translate({{ x }} 0)">
+        <path d="M1 43q38 11 78 1v18q-39 6-78-1z" fill="url(#{{ uid }}-fold-shadow)"/>
+        <path d="M0-1q42-5 77 1l-1 55q-32 8-76-1 3-29 0-55z" fill="url(#{{ uid }}-{{ face }})"/>
+        <path d="M0-1q42-5 77 1l-1 55q-32 8-76-1 3-29 0-55z" fill="url(#{{ uid }}-warp-fiber)"/>
+        <path d="M7 5q35-3 62 1m-64 4q32-2 61 1" fill="none" stroke="var(--fiber-light)" stroke-width="1.3" stroke-linecap="round" opacity=".4"/>
+      </g>
+      {% endfor %}
+    </g>
+    {% endfor %}
+  </g>
+</svg>

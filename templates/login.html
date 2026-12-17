@@ -1,0 +1,22 @@
+{% extends "entry.html" %}
+{% block title %}Sign in · Evergreen Theme{% endblock %}
+{% block entry_layout %}login-layout{% endblock %}
+{% block entry_intro %}
+  <h1 id="entry-title">Sign in to your studio</h1>
+  <p class="hero-description">Create and manage themes made from your images.</p>
+{% endblock %}
+{% block entry_form %}
+  <form class="panel create-form" data-appearance-action="login" action="{{ login_target }}" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if error %}<p class="feedback" role="alert">{{ error }}</p>{% endif %}
+    {% if named_users %}
+      <div class="login-username">
+        <label for="login-username">Username</label>
+        <input id="login-username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false"{% if password_only_available %} aria-describedby="instance-password-hint"{% else %} required{% endif %}>
+        {% if password_only_available %}<p class="help" id="instance-password-hint">Leave the username blank to use the instance password.</p>{% endif %}
+      </div>
+    {% endif %}
+    <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+    <button class="button primary">Sign in</button>
+  </form>
+{% endblock %}

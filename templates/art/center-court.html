@@ -1,0 +1,52 @@
+{% set paint_scope = 'hero' if art_panorama else 'compact' if art_thumbnail else 'default' %}
+<svg class="landscape" data-artwork="center-court"{% if art_id %} id="{{ art_id }}"{% endif %} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 390" aria-hidden="true" focusable="false"
+  {% if art_panorama %}preserveAspectRatio="xMidYMid slice"{% elif art_thumbnail %}preserveAspectRatio="xMaxYMid slice"{% endif %}>
+  <defs>
+    <linearGradient id="center-court-boards-{{ paint_scope }}" x2=".74" y2="1">
+      <stop offset="0" stop-color="color-mix(in srgb, var(--scene-snow) 55%, var(--p-accent))"/>
+      <stop offset="0.7" stop-color="color-mix(in srgb, var(--p-surface) 63%, var(--p-accent))"/>
+      <stop offset="1" stop-color="color-mix(in srgb, var(--p-background) 71%, var(--p-muted))"/>
+    </linearGradient>
+    <linearGradient id="center-court-team-{{ paint_scope }}" x2="0" y2="1">
+      <stop offset="0" stop-color="color-mix(in srgb, var(--p-blue) 61%, var(--scene-snow))"/>
+      <stop offset="1" stop-color="color-mix(in srgb, var(--p-blue) 78%, var(--p-background))"/>
+    </linearGradient>
+    <radialGradient id="center-court-ball-{{ paint_scope }}" cx=".32" cy=".22" r=".77">
+      <stop offset="0" stop-color="color-mix(in srgb, var(--scene-snow) 47%, var(--p-orange))"/>
+      <stop offset="0.54" stop-color="var(--p-orange)"/>
+      <stop offset="1" stop-color="color-mix(in srgb, var(--p-background) 68%, var(--p-orange))"/>
+    </radialGradient>
+  </defs>
+  <path d="M0 0h1000v390H0z" fill="color-mix(in srgb, var(--p-surface) 83%, var(--p-blue))"/>
+  <path d="M0 326 1000 158v232H0z" fill="color-mix(in srgb, var(--p-background) 70%, var(--p-muted))"/>
+  <g transform="rotate(-8 575 195)">
+    <rect x="146" y="74" width="807" height="279" rx="11" fill="var(--p-foreground)" opacity=".19"/>
+    <rect x="128" y="58" width="808" height="278" rx="11"
+      fill="url(#center-court-boards-{{ paint_scope }})"/>
+    <path d="M541 61h392v271H541z" fill="url(#center-court-team-{{ paint_scope }})"/>
+    <path d="M131 104h802m-802 46h802m-802 47h802m-802 47h802m-802 45h802"
+      fill="none" stroke="var(--p-foreground)" stroke-width="2" opacity=".12"/>
+    <path d="M254 62v42m80 0v46m-97 0v46m94 1v47m97 0v45m-136 0v44m395-271v42m104 0v46m-103 0v46m100 1v47m80 0v45m-130 0v44"
+      fill="none" stroke="var(--p-background)" stroke-width="2" opacity=".3"/>
+    <path d="M131 146h171v102H131zM760 146h173v102H760z"
+      fill="color-mix(in srgb, var(--p-orange) 56%, var(--p-surface))"/>
+    <g fill="none" stroke="var(--p-foreground)" stroke-width="4">
+      <rect x="131" y="61" width="802" height="272" rx="8"/>
+      <path d="M541 61v272M131 146h171v102H131m802-102H760v102h173
+               M302 146a51 51 0 0 1 0 102m458-102a51 51 0 0 0 0 102
+               M179 61v9a144 134 0 0 1 0 254v9m707-272v9a144 134 0 0 0 0 254v9"/>
+      <circle cx="541" cy="197" r="48"/>
+    </g>
+    <path d="M148 182v30m765-30v30" fill="none" stroke="var(--p-foreground)" stroke-width="5"/>
+    <g fill="none" stroke="var(--p-surface)" stroke-width="4">
+      <circle cx="162" cy="197" r="10"/>
+      <circle cx="899" cy="197" r="10"/>
+    </g>
+  </g>
+  <path d="M503 268c12-28 47-53 83-66" fill="none" stroke="var(--p-foreground)" stroke-width="2.5"
+    stroke-dasharray="2 7" opacity=".56"/>
+  <circle cx="597" cy="194" r="24" fill="var(--p-background)" opacity=".43" transform="translate(7 9)"/>
+  <circle cx="597" cy="194" r="24" fill="url(#center-court-ball-{{ paint_scope }})" stroke="var(--p-foreground)" stroke-width="3"/>
+  <path d="M575 194c12-10 34-10 44 1m-24-24c-8 10-8 34 2 45m-16-37 31 32"
+    fill="none" stroke="var(--p-background)" stroke-width="2.5"/>
+</svg>

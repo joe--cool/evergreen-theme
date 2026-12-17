@@ -1,0 +1,48 @@
+{% set uid = 'printed-' ~ ('hero' if art_panorama else 'inset' if art_thumbnail else 'studio') %}
+<svg class="landscape" data-artwork="printed-geometry"{% if art_id %} id="{{ art_id }}"{% endif %} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 390" aria-hidden="true" focusable="false"
+  style="--print-light:var(--scene-snow);--print-shadow:color-mix(in srgb,var(--p-background) var(--scene-snow-weight,86%),var(--p-foreground));"
+  {% if art_panorama %}preserveAspectRatio="xMidYMid slice"{% elif art_thumbnail %}preserveAspectRatio="xMaxYMid slice"{% endif %}>
+  <defs>
+    <linearGradient id="{{ uid }}-paper" x2=".83" y2="1">
+      <stop stop-color="color-mix(in srgb,var(--print-light) 83%,var(--p-yellow))"/>
+      <stop offset=".52" stop-color="color-mix(in srgb,var(--print-light) 47%,var(--p-surface))"/>
+      <stop offset="1" stop-color="color-mix(in srgb,var(--p-surface) 78%,var(--p-muted))"/>
+    </linearGradient>
+    <linearGradient id="{{ uid }}-ink" x2="1" y2=".8">
+      <stop stop-color="color-mix(in srgb,var(--p-purple) 70%,var(--p-muted))"/>
+      <stop offset=".67" stop-color="color-mix(in srgb,var(--print-shadow) 65%,var(--p-purple))"/>
+      <stop offset="1" stop-color="var(--p-accent)"/>
+    </linearGradient>
+    <pattern id="{{ uid }}-grain" patternUnits="userSpaceOnUse" width="29" height="21">
+      <path d="M2 5h1m7 8h1m5-9h1m4 14h1m5-9h1M1 19h1m16-7h1m6-11h1" fill="none" stroke="var(--print-light)" stroke-width=".6" stroke-linecap="round" opacity=".47"/>
+      <path d="M4 15h2m4-12h1m10 5h1m3 8h1m-11 5h1" fill="none" stroke="var(--print-shadow)" stroke-width=".65" stroke-linecap="round" opacity=".33"/>
+    </pattern>
+    <pattern id="{{ uid }}-screen" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(19)">
+      <circle cx="1.5" cy="1.5" r=".65" fill="var(--print-shadow)" opacity=".5"/>
+    </pattern>
+  </defs>
+  <path d="M0 0h1000v390H0z" fill="color-mix(in srgb,var(--p-surface) 62%,var(--p-muted))"/>
+  <path d="M352 42 927 12l65 359-600 15z" fill="var(--print-shadow)" opacity=".26"/>
+  <path d="M347 33 916 9l65 352-592 20z" fill="url(#{{ uid }}-paper)" stroke="color-mix(in srgb,var(--p-surface) 69%,var(--p-muted))" stroke-width="1"/>
+  <path d="M347 33 916 9l65 352-592 20z" fill="url(#{{ uid }}-grain)"/>
+  <path d="M390 381l591-20m-589 19 12-3 21 2 51-5 35 2m405-367 15 70" fill="none" stroke="var(--print-light)" stroke-width="2" opacity=".55"/>
+  <g transform="rotate(-3 657 195)">
+    <path d="M395 327 684 53h69L469 326z" fill="var(--p-cyan)" opacity=".83"/>
+    <path d="M634 108h211v195H634z" fill="var(--p-accent)" opacity=".91"/>
+    <path d="M795 117a86 86 0 0 1 0 172z" fill="color-mix(in srgb,var(--p-purple) 63%,var(--print-shadow))"/>
+    <path d="M795 117a86 86 0 0 0 0 172z" fill="color-mix(in srgb,var(--print-light) 56%,var(--p-yellow))"/>
+    <path d="M795 117a86 86 0 0 0 0 172z" fill="url(#{{ uid }}-screen)" opacity=".53"/>
+    <path d="M429 304 548 88h125L553 304z" fill="url(#{{ uid }}-ink)"/>
+    <path d="M551 90h125l-43 79H508z" fill="var(--p-orange)" opacity=".91"/>
+    <path d="M550 87h125m-168 82h127" fill="none" stroke="var(--p-red)" stroke-width="1.2" opacity=".52"/>
+    <path d="M525 243h121l-31 54H495z" fill="var(--p-yellow)" opacity=".91"/>
+    <path d="M612 243h34l-31 54h-33z" fill="url(#{{ uid }}-screen)" opacity=".55"/>
+    <path d="M485 206l27-52h104l-24 52z" fill="color-mix(in srgb,var(--print-light) 73%,var(--p-orange))"/>
+    <path d="M484 207h107m-61-2 38 1m64-95h210v16m-382 116 45-82" fill="none" stroke="var(--print-light)" stroke-width="1.6" opacity=".43"/>
+    <path d="M712 224l83 112h-24l-82-112zm31 0 83 112h-16l-83-112zm24 0 83 112h-9l-83-112z"
+      fill="color-mix(in srgb,var(--p-muted) 68%,var(--p-purple))" opacity=".84"/>
+    <path d="M413 68h28m-14-14v28m464-31h32m-16-16v32m-207-4h55m11 0h8m-305 267h82m12 0h16m15 0h62"
+      fill="none" stroke="var(--print-shadow)" stroke-width="1.6" opacity=".59"/>
+    <path d="M405 313h14v14m490-205h12v-15" fill="none" stroke="var(--p-cyan)" stroke-width="1.3" opacity=".68"/>
+  </g>
+</svg>

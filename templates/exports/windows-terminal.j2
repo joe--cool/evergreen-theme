@@ -1,0 +1,9 @@
+{
+  "name": {{ label|tojson }},
+  "background": "{{ c.background }}",
+  "foreground": "{{ c.foreground }}",
+  "selectionBackground": "{{ c.surface }}",
+  "cursorColor": "{{ c.accent }}"{% for key in ansi %},
+  "{{ key }}": "{{ normal[key] }}",
+  "bright{{ key|capitalize }}": "{{ bright[key] }}"{% endfor %}
+}

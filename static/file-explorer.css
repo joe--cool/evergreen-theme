@@ -1,0 +1,221 @@
+/* Keep the viewport steady as the visible source preview changes height. */
+body:has(.design-file-panel, [data-file-disclosure][open]) {
+  overflow-anchor: none;
+}
+
+.file-preview-disclosure {
+  padding: .8rem 1rem;
+}
+
+.file-preview-disclosure[open] .file-explorer {
+  margin-bottom: 0;
+}
+
+.file-format-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+  margin-block: .75rem;
+}
+
+.file-format-list [aria-current="true"] {
+  box-shadow: inset 0 -2px currentColor;
+  font-weight: 700;
+}
+
+.file-explorer {
+  color: var(--file-ink);
+  background: var(--file-background);
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) minmax(0, 3fr);
+  overflow-wrap: anywhere;
+  margin-block: 1rem;
+  padding: 0;
+}
+
+.file-explorer-files {
+  display: block;
+  min-width: 0;
+  padding: .85rem;
+  color: var(--file-gutter);
+  background: var(--file-surface);
+  border-top-left-radius: inherit;
+  border-bottom-left-radius: inherit;
+}
+
+.file-explorer-files ul {
+  display: grid;
+  gap: .25rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.file-explorer-row,
+.file-explorer-folder {
+  display: flex;
+  align-items: flex-start;
+  gap: .45rem;
+  padding: .45rem;
+  line-height: 1.4;
+}
+
+.file-explorer-row {
+  color: inherit;
+  border: 1px solid transparent;
+  border-radius: .35rem;
+  text-decoration: none;
+}
+
+.file-explorer-folder {
+  margin: .35rem 0 0;
+}
+
+.file-explorer-files .file-explorer-members {
+  padding-inline-start: .8rem;
+  margin-inline-start: .8rem;
+  border-inline-start: 1px solid currentColor;
+}
+
+.file-explorer-icon {
+  flex: 0 0 auto;
+  margin-top: .1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.file-explorer-row[aria-current="true"] {
+  color: var(--file-selection-ink);
+  background: var(--file-selection);
+  border-color: currentColor;
+  font-weight: 700;
+}
+
+a.file-explorer-row:hover {
+  text-decoration: underline;
+}
+
+a.file-explorer-row:focus-visible {
+  outline: 2px solid var(--file-gutter);
+  outline-offset: 2px;
+}
+
+.file-explorer-content {
+  min-width: 0;
+  padding: .85rem;
+}
+
+.file-explorer-toolbar {
+  display: flex;
+  gap: .75rem;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: .75rem;
+}
+
+.file-explorer-toolbar h3, .file-explorer-files h3 {
+  margin: 0;
+}
+
+.file-explorer-folder code,
+.file-explorer-row code,
+.file-explorer-toolbar h3 code {
+  padding: 0;
+  color: inherit;
+  background: none;
+  overflow-wrap: anywhere;
+}
+
+.file-explorer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45rem;
+}
+
+.file-explorer-actions .button[hidden] {
+  display: none;
+}
+
+.file-explorer-actions .button {
+  color: var(--file-ink);
+}
+
+.file-explorer-actions .primary {
+  background: var(--file-selection);
+  color: var(--file-selection-ink);
+}
+
+.file-explorer-actions .button:focus-visible,
+.file-editor pre:focus-visible {
+  outline: 2px solid var(--file-focus);
+  outline-offset: 2px;
+}
+
+.file-editor {
+  min-width: 0;
+  border: 1px solid var(--file-focus);
+  border-radius: .35rem;
+  overflow: clip;
+}
+
+.file-editor pre, .file-editor .cm-scroller {
+  background: var(--file-background);
+  color: var(--file-ink);
+  font: .85rem/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
+  min-height: 10rem;
+  max-height: min(33rem, 70vh);
+  overflow: auto;
+  margin: 0;
+}
+
+.file-editor pre {
+  padding: .75rem;
+  white-space: pre;
+  overflow-wrap: normal;
+}
+
+.file-editor pre code {
+  background: inherit;
+  color: inherit;
+  font: inherit;
+}
+
+.file-explorer-image {
+  margin: 0;
+}
+
+.file-explorer-image img {
+  display: block;
+  width: 100%;
+  max-height: 24rem;
+  object-fit: contain;
+}
+
+.file-explorer-image figcaption {
+  margin-top: .6rem;
+}
+
+.file-explorer-status:not([data-visible]) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 680px) {
+  .file-explorer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .file-explorer-files {
+    border-bottom-left-radius: 0;
+    border-top-right-radius: inherit;
+  }
+}

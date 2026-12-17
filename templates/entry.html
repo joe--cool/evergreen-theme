@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "_theme_ui.html" import palette_style with context %}
+{% block browser_color %}{{ default_theme[appearance].background }}{% endblock %}
+{% block body_attributes %} class="entry-theme" data-appearance="{{ appearance }}" style="{{ palette_style(default_theme[appearance]) }}"{% endblock %}
+{% block content %}
+<section class="theme-hero entry-hero{% block entry_hero_class %}{% endblock %}" aria-labelledby="entry-title">
+  <div class="theme-hero-art">
+    {% with art_panorama=true %}{% include entry_art_template %}{% endwith %}
+  </div>
+  <div class="wrap entry-layout {% block entry_layout %}{% endblock %}">
+    <div class="entry-copy">
+      {% block entry_intro %}{% endblock %}
+    </div>
+    {% block entry_form %}{% endblock %}
+  </div>
+</section>
+{% block entry_below %}{% endblock %}
+{% endblock %}

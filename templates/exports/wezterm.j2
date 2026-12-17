@@ -1,0 +1,13 @@
+[colors]
+foreground = "{{ c.foreground }}"
+background = "{{ c.background }}"
+cursor_bg = "{{ c.accent }}"
+cursor_border = "{{ c.accent }}"
+cursor_fg = "{{ c.background }}"
+selection_bg = "{{ c.accent }}"
+selection_fg = "{{ c.background }}"
+ansi = [{% for key in ansi %}"{{ normal[key] }}"{% if not loop.last %}, {% endif %}{% endfor %}]
+brights = [{% for key in ansi %}"{{ bright[key] }}"{% if not loop.last %}, {% endif %}{% endfor %}]
+
+[metadata]
+name = {{ toml_label | safe }}

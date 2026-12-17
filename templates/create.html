@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "_theme_ui.html" import palette_style %}
+{% block title %}Create a theme · Evergreen Theme{% endblock %}
+{% block browser_color %}{{ default_theme[appearance].background }}{% endblock %}
+{% block body_attributes %} class="entry-theme" data-appearance="{{ appearance }}" style="{{ palette_style(default_theme[appearance]) }}"{% endblock %}
+{% block content %}
+<section class="wrap section" aria-labelledby="create-title">
+  <a class="kicker downloads-back" href="{{ url_for('index', appearance=create_appearance, _anchor='library') }}">Theme library</a>
+  <div class="intro">
+    <h1 id="create-title">Create a theme</h1>
+    {% if can_create %}
+    <p>Choose one or more images for light and dark palettes you can refine.
+      {% if publication_policy == 'all-public' %}New palettes are public when created. Inspiration images stay private unless you share them as wallpapers.
+      {% elif publication_policy == 'private-only' %}New themes and images remain private.
+      {% elif publication_policy == 'admin-approval' %}New themes are private until an administrator approves publication. Only images you approve for sharing appear as wallpapers.
+      {% else %}New themes are private until you publish. Only images you approve for sharing appear as wallpapers.{% endif %}
+    </p>
+    {% else %}
+    <p>New theme creation is paused.{% if can_author %} You can still edit your existing themes.{% endif %}</p>
+    {% endif %}
+  </div>
+  {% if can_create %}
+  <form class="create-form panel" data-appearance-action="create" method="post" action="{{ url_for('upload', appearance=create_appearance) }}" enctype="multipart/form-data" data-photo-form>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if error %}
+    <p class="feedback" role="alert">{{ error }} Reselect your images before trying again.</p>
+    {% endif %}
+    <label>Theme name<input name="name" required maxlength="80" placeholder="e.g. North Cascades" value="{{ name|default('') }}"></label>
+    <label>Description (optional)<textarea name="description" maxlength="2000" rows="3" aria-describedby="theme-description-hint">{{ description|default('') }}</textarea></label>
+    <p class="help" id="theme-description-hint">The description appears on the theme page when published. You can edit it in Studio.</p>
+    <label>Inspiration images<input name="photos" required type="file" accept="image/jpeg,image/png,image/webp" multiple data-photos aria-describedby="inspiration-image-hint"></label>
+    <label class="camera-button" hidden>Use the camera<input type="file" accept="image/*" capture="environment" data-camera></label>
+    <p class="help" id="inspiration-image-hint" data-file-list aria-live="polite">JPEG, PNG, or WebP.</p>
+    <button class="button primary">Generate palettes</button>
+  </form>
+  {% else %}
+  <a class="button" href="{{ url_for('index', appearance=create_appearance, _anchor='library') }}">Explore the library</a>
+  {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}{% if can_create %}<script src="{{ url_for('static', filename='photos.js') }}" defer></script>{% endif %}{% endblock %}

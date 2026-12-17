@@ -1,0 +1,57 @@
+-- Evergreen Theme for Neovim
+vim.g.colors_name = nil
+vim.o.background = "{{ mode }}"
+vim.o.termguicolors = true
+vim.cmd("highlight clear")
+vim.g.colors_name = "{{ slug }}-{{ mode }}-neovim"
+
+local highlights = {
+  Normal = { fg = "{{ c.foreground }}", bg = "{{ c.background }}" },
+  NormalFloat = { fg = "{{ c.foreground }}", bg = "{{ c.surface }}" },
+  FloatBorder = { fg = "{{ c.muted }}", bg = "{{ c.surface }}" },
+  ColorColumn = { bg = "{{ c.surface }}" },
+  Cursor = { fg = "{{ c.background }}", bg = "{{ c.accent }}" },
+  CursorLine = { bg = "{{ c.surface }}" },
+  CursorLineNr = { fg = "{{ c.accent }}", bold = true },
+  LineNr = { fg = "{{ c.muted }}" },
+  NonText = { fg = "{{ c.muted }}" },
+  Pmenu = { fg = "{{ c.foreground }}", bg = "{{ c.surface }}" },
+  PmenuSel = { fg = "{{ c.background }}", bg = "{{ c.accent }}" },
+  Search = { fg = "{{ c.background }}", bg = "{{ c.yellow }}" },
+  CurSearch = { fg = "{{ c.background }}", bg = "{{ c.accent }}" },
+  Visual = { fg = "{{ c.background }}", bg = "{{ c.accent }}" },
+  StatusLine = { fg = "{{ c.foreground }}", bg = "{{ c.surface }}" },
+  StatusLineNC = { fg = "{{ c.muted }}", bg = "{{ c.surface }}" },
+  WinSeparator = { fg = "{{ c.muted }}" },
+  DiffAdd = { fg = "{{ c.green }}", bg = "{{ c.surface }}" },
+  DiffChange = { fg = "{{ c.yellow }}", bg = "{{ c.surface }}" },
+  DiffDelete = { fg = "{{ c.red }}", bg = "{{ c.surface }}" },
+  DiffText = { fg = "{{ c.background }}", bg = "{{ c.yellow }}" },
+  DiagnosticError = { fg = "{{ c.red }}" },
+  DiagnosticWarn = { fg = "{{ c.yellow }}" },
+  DiagnosticInfo = { fg = "{{ c.blue }}" },
+  DiagnosticHint = { fg = "{{ c.cyan }}" },
+  DiagnosticOk = { fg = "{{ c.green }}" },
+  ErrorMsg = { fg = "{{ c.red }}", bold = true },
+  WarningMsg = { fg = "{{ c.yellow }}" },
+  Comment = { fg = "{{ c.muted }}", italic = true },
+  Constant = { fg = "{{ c.orange }}" },
+  String = { fg = "{{ c.green }}" },
+  Identifier = { fg = "{{ c.foreground }}" },
+  Function = { fg = "{{ c.blue }}" },
+  Statement = { fg = "{{ c.purple }}" },
+  PreProc = { fg = "{{ c.accent }}" },
+  Type = { fg = "{{ c.cyan }}" },
+  Special = { fg = "{{ c.orange }}" },
+  Underlined = { fg = "{{ c.blue }}", underline = true },
+  Error = { fg = "{{ c.red }}" },
+  Todo = { fg = "{{ c.yellow }}", bold = true },
+}
+
+for group, options in pairs(highlights) do
+  vim.api.nvim_set_hl(0, group, options)
+end
+
+{% for key in ansi %}vim.g.terminal_color_{{ loop.index0 }} = "{{ normal[key] }}"
+{% endfor %}{% for key in ansi %}vim.g.terminal_color_{{ loop.index0 + 8 }} = "{{ bright[key] }}"
+{% endfor %}

@@ -1,0 +1,8 @@
+background {{ c.background }}
+foreground {{ c.foreground }}
+cursor {{ c.accent }}
+selection_background {{ c.accent }}
+selection_foreground {{ c.background }}
+{% for key in ansi %}color{{ loop.index0 }} {{ normal[key] }}
+{% endfor %}{% for key in ansi %}color{{ loop.index0 + 8 }} {{ bright[key] }}
+{% endfor %}

@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% from "_theme_ui.html" import palette_style with context %}
+{% from "_publication.html" import state_names, action_names %}
+{% block title %}Administration · Evergreen Theme{% endblock %}
+{% block browser_color %}{{ default_theme[site_appearance].background }}{% endblock %}
+{% block body_attributes %} class="entry-theme" data-appearance="{{ site_appearance }}" style="{{ palette_style(default_theme[site_appearance]) }}"{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">{% endblock %}
+{% block content %}
+<div class="wrap admin-layout">
+  <header class="admin-heading">
+    <div>
+      <p class="kicker"><a href="{{ url_for('index') }}#library">Theme library</a></p>
+      <h1>Administration</h1>
+    </div>
+    <form method="post" action="{{ url_for('logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="button">Sign out</button>
+    </form>
+  </header>
+  <nav class="actions admin-sections" aria-label="Administration sections">
+    <a href="#site-settings">Site settings</a>
+    <a href="#theme-review">Theme review</a>
+    {% if accounts is defined %}<a href="#accounts">Accounts</a>{% endif %}
+  </nav>
+  <div class="admin-grid">
+    <section class="panel" aria-labelledby="site-settings">
+      <h2 class="section-label" id="site-settings">Site settings</h2>
+      <p class="help">Author access: <strong>{{ 'Open' if access_mode == 'open' else 'Sign-in required' }}.</strong> This setting comes from the deployment configuration.</p>
+      <form class="stack" method="post" action="{{ url_for('admin_settings') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <fieldset class="admin-policy">
+          <legend>Publication policy</legend>
+          {% for key, title, detail in [
+              ('private-only', 'Private only', 'Hide all custom themes from visitors immediately. Built-in samples stay available. A theme can become public again when this policy changes unless you choose Make private for that theme.'),
+              ('author-choice', 'Author choice', 'Let authors publish their own themes or keep them private.'),
+              ('admin-approval', 'Administrator approval', 'Authors request publication. Changes by an author to a public theme return it to review.'),
+              ('all-public', 'Public by default', 'Publish newly created themes. Existing drafts stay private, and wallpaper sharing requires a separate choice.')
+          ] %}
+            <label><input type="radio" name="publication_policy" value="{{ key }}"{% if publication_policy == key %} checked{% endif %}><span>{{ title }}<small>{{ detail }}</small></span></label>
+          {% endfor %}
+        </fieldset>
+        <div>
+          <label><input type="checkbox" name="creation_enabled" value="1"{% if creation_enabled %} checked{% endif %}> Let authors create new themes</label>
+          <p class="help">When paused, administrators can still create themes. Authors can edit their existing themes.</p>
+        </div>
+        <div><button class="button primary">Save site settings</button></div>
+      </form>
+    </section>
+    <section class="panel" aria-labelledby="theme-review">
+      <h2 class="section-label" id="theme-review">Theme review</h2>
+      {% set pending = themes|selectattr('stored_publication_status', 'equalto', 'pending')|list %}
+      {% set remaining = themes|rejectattr('stored_publication_status', 'equalto', 'pending')|list %}
+      {% if not themes %}<p class="help">No custom themes yet.</p>{% endif %}
+      {% for heading, group in [('Needs approval', pending), ('Library', remaining)] %}
+        {% if group %}
+          <h3 class="admin-group">{{ heading }}</h3>
+          <ul class="admin-themes">
+            {% for item in group %}
+              <li>
+                <strong>{{ item.name }}</strong>
+                <span class="help">{% if item.stored_publication_status == 'published' and not item.published %}Hidden by policy{% elif item.stored_publication_status == 'pending' %}Pending approval{% else %}{{ state_names[item.publication_status] }}{% endif %}</span>
+                <div class="actions">
+                  <a class="button" href="{{ url_for('show_public', slug=item.slug, mode=site_appearance) }}">Preview</a>
+                  <a class="button" href="{{ url_for('editor', slug=item.slug, mode=site_appearance) }}">Edit theme</a>
+                  {% for action in item.publication_actions if action in ('approve','reject','unpublish') %}
+                    <form method="post" action="{{ url_for('admin_publication', slug=item.slug) }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button class="button{% if action == 'approve' %} primary{% endif %}" name="publication_action" value="{{ action }}">{{ action_names[action] }}</button>
+                    </form>
+                  {% endfor %}
+                </div>
+              </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      {% endfor %}
+    </section>
+  </div>
+  {% if accounts is defined %}
+  <section class="panel admin-accounts" aria-labelledby="accounts">
+    <h2 class="section-label" id="accounts">Accounts</h2>
+    <p class="help">Administrators can manage accounts and themes. Authors manage their own themes. Accounts supplied by the deployment configuration are managed there.</p>
+    <div class="accounts-grid">
+      <form class="stack new-account" method="post" action="{{ url_for('admin_add_account') }}">
+        <h3>Add account</h3>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>Username<input name="username" maxlength="64" autocomplete="off" autocapitalize="none" spellcheck="false" required></label>
+        <label>Password<input type="password" name="password" maxlength="256" autocomplete="new-password" required></label>
+        <label>Role<select name="role"><option value="author">Author</option><option value="admin">Administrator</option></select></label>
+        <div><button class="button primary">Add account</button></div>
+      </form>
+      <div>
+        <h3>Existing accounts</h3>
+        {% if not accounts %}<p class="help">No accounts yet.</p>{% endif %}
+        <ul class="admin-account-list">
+          {% for account in accounts %}
+          <li>
+            <strong>{{ account.username or 'Instance password' }}</strong>
+            <p class="help">{{ 'Administrator' if account.role == 'admin' else 'Author' }} · {{ 'Active' if account.enabled else 'Disabled' }} · {{ 'Deployment configuration' if account.source == 'configuration' else 'Managed account' }}{% if account.is_current %} · Your account{% endif %}</p>
+            {% if account.actions %}
+            <div class="account-actions">
+              {% if 'role' in account.actions %}
+              <form class="account-inline-form" method="post" action="{{ url_for('admin_update_account', username=account.username) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label>Role for {{ account.username }}<select name="role">
+                  <option value="author"{% if account.role == 'author' %} selected{% endif %}>Author</option>
+                  <option value="admin"{% if account.role == 'admin' %} selected{% endif %}>Administrator</option>
+                </select></label>
+                <button class="button" name="account_action" value="role">Save role</button>
+              </form>
+              {% endif %}
+              {% for action in ('disable', 'enable') if action in account.actions %}
+              <form method="post" action="{{ url_for('admin_update_account', username=account.username) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="button" name="account_action" value="{{ action }}">{{ action|capitalize }} {{ account.username }}</button>
+              </form>
+              {% endfor %}
+              {% if 'reset-password' in account.actions %}
+              <details>
+                <summary>Reset password for {{ account.username }}</summary>
+                <form class="stack" method="post" action="{{ url_for('admin_update_account', username=account.username) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <label>New password<input type="password" name="password" maxlength="256" autocomplete="new-password" required></label>
+                  <div><button class="button" name="account_action" value="reset-password">Save new password</button></div>
+                </form>
+              </details>
+              {% endif %}
+            </div>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

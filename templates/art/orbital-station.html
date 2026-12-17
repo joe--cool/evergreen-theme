@@ -1,0 +1,60 @@
+{% set paint_scope = 'hero' if art_panorama else 'compact' if art_thumbnail else 'default' %}
+<svg class="landscape" data-artwork="orbital-station"{% if art_id %} id="{{ art_id }}"{% endif %} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 390" aria-hidden="true" focusable="false"
+  {% if art_panorama %}preserveAspectRatio="xMidYMid slice"{% elif art_thumbnail %}preserveAspectRatio="xMaxYMid slice"{% endif %}>
+  <defs>
+    <radialGradient id="orbital-station-planet-{{ paint_scope }}" cx=".26" cy=".23" r=".81">
+      <stop offset="0" stop-color="color-mix(in srgb, var(--scene-snow) 63%, var(--p-blue))"/>
+      <stop offset="0.56" stop-color="color-mix(in srgb, var(--p-blue) 68%, var(--p-purple))"/>
+      <stop offset="1" stop-color="color-mix(in srgb, var(--p-background) 72%, var(--p-purple))"/>
+    </radialGradient>
+    <linearGradient id="orbital-station-panel-{{ paint_scope }}" x2=".85" y2="1">
+      <stop offset="0" stop-color="color-mix(in srgb, var(--p-blue) 57%, var(--scene-snow))"/>
+      <stop offset="0.39" stop-color="color-mix(in srgb, var(--p-blue) 76%, var(--p-background))"/>
+      <stop offset="1" stop-color="color-mix(in srgb, var(--p-background) 69%, var(--p-purple))"/>
+    </linearGradient>
+    <linearGradient id="orbital-station-hatch-{{ paint_scope }}" x2="0" y2="1">
+      <stop offset="0" stop-color="color-mix(in srgb, var(--scene-snow) 75%, var(--p-muted))"/>
+      <stop offset="0.43" stop-color="color-mix(in srgb, var(--p-surface) 58%, var(--p-muted))"/>
+      <stop offset="1" stop-color="color-mix(in srgb, var(--p-background) 63%, var(--p-muted))"/>
+    </linearGradient>
+  </defs>
+  <path d="M0 0h1000v390H0z" fill="color-mix(in srgb, var(--p-background) 88%, var(--p-purple))"/>
+  <path d="M0 264c205-94 365-141 538-129 151 10 297 8 462-57v126c-99 44-275 55-448 26-153-25-322 11-552 83z"
+    fill="color-mix(in srgb, var(--p-surface) 84%, var(--p-blue))" opacity=".5"/>
+  <path d="M112 90h1m69 66h1m65-65h1m73 37h1m30 94h1m45-159h1m24 101h1m64-79h1m44 49h1m16-83h1m-20 180h1m148-167h1m114 37h1m87-18h1m64 83h1m-41 118h1m-48-45h1m-122 42h1m-581-35h1"
+    fill="none" stroke="var(--p-foreground)" stroke-width="3" stroke-linecap="round" opacity=".56"/>
+  <path d="M491 194c34-25 88-49 145-63 63-16 145-28 190-20 10 2 10 10 0 19-25 22-90 49-166 71-75 21-141 27-167 20-13-4-14-17-2-27z"
+    fill="none" stroke="var(--p-cyan)" stroke-width="4" opacity=".62"/>
+  <circle cx="661" cy="156" r="86" fill="url(#orbital-station-planet-{{ paint_scope }})" stroke="var(--p-surface)" stroke-width="2"/>
+  <path d="M592 104c36-28 107-38 147 21-36-13-84 5-112 18-24 10-43 16-52 13 0-18 6-37 17-52z"
+    fill="color-mix(in srgb, var(--p-surface) 40%, var(--p-blue))" opacity=".83"/>
+  <path d="M581 187c44 0 121-32 165-32 0 32-12 60-41 75-29 16-64 14-91-4-16-11-26-23-33-39z"
+    fill="color-mix(in srgb, var(--p-background) 54%, var(--p-blue))" opacity=".64"/>
+  <path d="M490 193c-15 12-9 26 7 29 28 6 90 1 164-20s139-49 165-72c9-8 11-15 0-19" fill="none"
+    stroke="var(--p-cyan)" stroke-width="6" stroke-linecap="round"/>
+  <g class="orbital-dock">
+    <g fill="url(#orbital-station-panel-{{ paint_scope }})" stroke="var(--p-foreground)" stroke-width="3">
+      <path d="M481 272l-15-37 94-34 15 37zM745 254l-15-37 96-32 13 37z"/>
+      <path d="M572 229l25-22h104l31 22v21l-27 20H595l-23-21z"/>
+    </g>
+    <path d="M481 272l94-34-1 7-91 35zm264-18 94-32v7l-92 34z" fill="var(--p-background)"/>
+    <path d="M466 235l94-34m170 16 96-32" fill="none" stroke="var(--scene-snow)" stroke-width="2" opacity=".73"/>
+    <path d="M574 229l24-19h102l27 19h-43l-8 7h-55l-9-7z"
+      fill="url(#orbital-station-hatch-{{ paint_scope }})"/>
+    <path d="M500 229l10 29m14-37 10 29m14-37 10 29m215-32 10 29m14-37 10 29m14-37 10 29"
+      fill="none" stroke="var(--p-cyan)" stroke-width="2" opacity=".72"/>
+    <path d="M572 231h20m116 2 29 2m-125 5h43m17 0h21m-40-18v-19m-11-2h22"
+      fill="none" stroke="var(--p-foreground)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M612 240h30m45 0h5" fill="none" stroke="var(--p-yellow)" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <path d="M0 0h1000v390H0zm85 36-42 47v203l54 46h804l55-46V82l-45-46z" fill-rule="evenodd"
+    fill="color-mix(in srgb, var(--p-foreground) 28%, var(--p-surface))"/>
+  <path d="M85 36h826l45 46v204l-55 46H97l-54-46V83z" fill="none" stroke="var(--p-muted)" stroke-width="4"/>
+  <path d="M96 44h803l46 44m-891 5v188l47 42h795l49-43"
+    fill="none" stroke="var(--p-foreground)" stroke-width="3" opacity=".56"/>
+  <path d="M0 359h1000v31H0z" fill="var(--p-surface)"/>
+  <path d="M391 361h113m113 0h172" fill="none" stroke="var(--p-accent)" stroke-width="5" stroke-linecap="round" opacity=".72"/>
+  <circle cx="829" cy="360" r="4" fill="var(--p-yellow)"/>
+  <circle cx="846" cy="360" r="4" fill="var(--p-cyan)"/>
+  <circle cx="863" cy="360" r="4" fill="var(--p-orange)"/>
+</svg>

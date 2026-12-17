@@ -1,0 +1,58 @@
+{% set paint_scope = 'hero' if art_panorama else 'compact' if art_thumbnail else 'default' %}
+<svg class="landscape" data-artwork="city-lights"{% if art_id %} id="{{ art_id }}"{% endif %} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 390" aria-hidden="true" focusable="false"
+  {% if art_panorama %}preserveAspectRatio="xMidYMid slice"{% elif art_thumbnail %}preserveAspectRatio="xMaxYMid slice"{% endif %}>
+  <defs>
+    <linearGradient id="city-lights-sky-{{ paint_scope }}" x2="0" y2="1">
+      <stop offset="0" stop-color="color-mix(in srgb, var(--p-surface) 82%, var(--p-accent))"/>
+      <stop offset="0.66" stop-color="color-mix(in srgb, var(--scene-snow) 78%, var(--p-orange))"/>
+      <stop offset="1" stop-color="var(--p-surface)"/>
+    </linearGradient>
+    <linearGradient id="city-lights-facade-{{ paint_scope }}" x1="0" y1="0" x2=".9" y2=".75">
+      <stop offset="0" stop-color="color-mix(in srgb, var(--p-foreground) 63%, var(--p-blue))"/>
+      <stop offset="0.62" stop-color="color-mix(in srgb, var(--p-muted) 72%, var(--p-blue))"/>
+      <stop offset="1" stop-color="color-mix(in srgb, var(--p-surface) 62%, var(--p-foreground))"/>
+    </linearGradient>
+    <linearGradient id="city-lights-train-{{ paint_scope }}" x2="0" y2="1">
+      <stop offset="0" stop-color="color-mix(in srgb, var(--scene-snow) 60%, var(--p-accent))"/>
+      <stop offset="0.21" stop-color="color-mix(in srgb, var(--p-accent) 65%, var(--scene-snow))"/>
+      <stop offset="0.64" stop-color="var(--p-accent)"/>
+      <stop offset="1" stop-color="color-mix(in srgb, var(--p-accent) 53%, var(--p-background))"/>
+    </linearGradient>
+  </defs>
+  <path d="M0 0h1000v390H0z" fill="url(#city-lights-sky-{{ paint_scope }})"/>
+  <path d="M0 83c191-18 319-35 514-5 183 29 342 21 486-3v80c-228 14-392-13-568-44C261 82 130 114 0 124z"
+    fill="color-mix(in srgb, var(--p-background) 76%, var(--p-orange))" opacity=".42"/>
+  <path d="M0 251v-43h37v-22h55v27h46v-57h47v20h41v-49h30v-15h32v35h37v57h40v-48h32v22h56v-73h35v54h30v-32h47v-39h55v66h43v-23h45v-68h32v18h39v94h33v-48h47v14h43v-32h48v18h39v-36h61v27h40v88z"
+    fill="color-mix(in srgb, var(--p-surface) 61%, var(--p-muted))"/>
+  <path d="M0 223h1000v53H0z" fill="color-mix(in srgb, var(--p-surface) 79%, var(--p-blue))" opacity=".35"/>
+  <path d="M0 317V213h82v-49h54v-19h40v73h67v28h93V153h31v-26h47v22h31v117h72v-93h39v-13h54v98h46V91h21V75h25V54h22v21h26v16h19v165h52v-66h32v-27h32v23h33v46h82v85z"
+    fill="url(#city-lights-facade-{{ paint_scope }})"/>
+  <path d="M336 153h26v136h-26zm316-62h26v188h-26zm163 99h13v95h-13z"
+    fill="var(--p-surface)" opacity=".46"/>
+  <path d="M136 164l13-11 27-8v73l-15 5v-52zm278-37 22 4 9 18v116l-18 2V151l-13-2zM719 54l19 7v18l27 18v161l-19 1V101l-27-19zm151 109 16 8 16 15v62l-16 2v-60l-16-5z"
+    fill="color-mix(in srgb, var(--p-background) 61%, var(--p-blue))" opacity=".78"/>
+  <path d="M175 147v70m269-66v93m320-149v153m137-61v60" fill="none" stroke="var(--scene-snow)" stroke-width="2" opacity=".4"/>
+  <path d="M678 91h87m-62-16h44m-33-21h25M535 174h63m-245-21h81"
+    fill="none" stroke="var(--p-surface)" stroke-width="2" opacity=".69"/>
+  <path d="M770 249v-58h15v-63h21v-16h41v16h25v68h39v-33h32v-17h37v34h20v113H770z"
+    fill="color-mix(in srgb, var(--p-purple) 44%, var(--p-background))"/>
+  <path d="M380 166h55m-55 15h55m-55 15h55m-55 15h55m-55 15h55m-55 15h55M686 108h67m-67 16h67m-67 16h67m-67 16h67m-67 16h67m-67 16h67m-67 16h67M807 144h52m-52 18h52m-52 18h52m-52 18h52m62-13h44m-44 18h44m-44 18h44"
+    fill="none" stroke="var(--p-yellow)" stroke-width="5" stroke-dasharray="7 9" opacity=".88"/>
+  <path d="M99 183h63m-63 17h63m-63 17h63m357-35h74m-74 15h74m-74 15h74m-74 15h74m-74 15h74"
+    fill="none" stroke="var(--p-cyan)" stroke-width="4" stroke-dasharray="9 10" opacity=".73"/>
+  <path d="M0 276h1000v114H0z" fill="var(--p-background)"/>
+  <path d="M0 297h1000v28H0zm0 52 1000-15v56H0z"
+    fill="color-mix(in srgb, var(--p-surface) 74%, var(--p-blue))" opacity=".42"/>
+  <path d="M0 277h1000v15H0zm58 14h9v48h-9zm132 0h9v48h-9zm132 0h9v48h-9zm132 0h9v48h-9zm132 0h9v48h-9zm132 0h9v48h-9zm132 0h9v48h-9zm132 0h9v48h-9z"
+    fill="color-mix(in srgb, var(--p-foreground) 55%, var(--p-surface))"/>
+  <path d="M393 273l18-15 21-9h238c21 0 35 7 44 16l11 11-10 5H395z" fill="url(#city-lights-train-{{ paint_scope }})" stroke="var(--p-background)" stroke-width="2"/>
+  <path d="M398 276h319M416 254l17-5h235c16 0 27 4 37 11" fill="none" stroke="var(--scene-snow)" stroke-width="3" stroke-linecap="round"/>
+  <path d="M425 262h245" fill="none" stroke="var(--p-background)" stroke-width="7" stroke-linecap="round"/>
+  <path d="M440 262h220" fill="none" stroke="var(--p-accent)" stroke-width="8" stroke-dasharray="2 19"/>
+  <path d="M675 257c11 1 22 4 28 10h-28z" fill="var(--p-background)"/>
+  <path d="M411 280H708v4H411z" fill="var(--p-background)"/>
+  <path d="M687 271h19" fill="none" stroke="var(--p-orange)" stroke-width="4" stroke-linecap="round"/>
+  <path d="M700 278h47l115 31-151-15z" fill="var(--p-yellow)" opacity=".13"/>
+  <path d="M291 294 807 286l75 6-501 9z" fill="var(--p-foreground)" opacity=".25"/>
+  <path d="M0 348h1000m-951 18h96m115 0h165m247 0h87m83 0h115" fill="none" stroke="var(--p-muted)" stroke-width="2" opacity=".52"/>
+</svg>

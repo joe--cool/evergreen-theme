@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% from "_theme_ui.html" import palette_style, chrome_style with context %}
+{% set theme_appearance = mode %}
+{% set brand_colors = theme[mode] %}
+{% block title %}{{ theme.name }} Downloads · Evergreen Theme{% endblock %}
+{% block browser_color %}{{ theme[mode].background }}{% endblock %}
+{% block body_attributes %} class="entry-theme theme-scoped downloads-page" data-appearance="{{ appearance }}" style="{{ palette_style(theme[mode]) }}{{ chrome_style(chrome) }}"{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='file-explorer.css') }}">{% endblock %}
+{% block content %}
+{% set theme_page = url_for('show_public', slug=theme.slug, mode=linked_mode) if author_host else url_for('index', mode=linked_mode) %}
+{% set colors = theme[mode] %}
+<div class="wrap downloads-layout">
+  <section class="downloads-intro" data-appearance-refresh="downloads-intro" aria-labelledby="downloads-title">
+    <div>
+      <a class="kicker downloads-back" href="{{ theme_page }}">View {{ theme.name }}</a>
+      <h1 id="downloads-title">Downloads</h1>
+      <p class="downloads-summary">Install <strong>{{ theme.name }}</strong> in your editor, terminal, or website.</p>
+      {% if not theme.published %}<p class="help">Private draft · Downloads use the last saved colors.</p>{% endif %}
+      <p class="help"><a href="{{ url_for('theme_design', slug=theme.slug, mode=linked_mode) }}">Design guide</a></p>
+    </div>
+    <figure class="download-sample" style="{{ palette_style(colors) }}">
+      {% include art_template %}
+      <figcaption>
+        <span>{{ theme.name }} · {{ mode|title }}</span>
+        <span class="card-swatches" aria-hidden="true">
+          {% for role in ('background','surface','muted','accent','green','cyan','yellow','foreground') %}
+            <span style="background:{{ colors[role] }}"></span>
+          {% endfor %}
+        </span>
+      </figcaption>
+    </figure>
+  </section>
+
+  {% include "_download_files.html" %}
+
+  <nav class="download-jumps" aria-label="Download categories">
+    <a href="#editors">Code editors</a>
+    <a href="#terminals">Terminals</a>
+    <a href="#web-data">Web and data</a>
+    {% if theme.photos %}<a href="#wallpapers">Wallpapers</a>{% endif %}
+  </nav>
+
+  <div class="downloads-catalog" data-appearance-refresh="downloads-catalog" style="{{ palette_style(colors) }}">
+    <section class="downloads-group" aria-labelledby="editors">
+      <h2 id="editors">Code editors</h2>
+      <div class="download-grid">
+        {% call target('vscode', 'VS Code') %}
+        <p>Extract the enclosed folder into <code>~/.vscode/extensions</code> or <code>%USERPROFILE%\.vscode\extensions</code> on Windows. Restart VS Code and choose the theme in <strong>Preferences: Color Theme</strong>.</p>
+        <a href="https://code.visualstudio.com/docs/configure/themes">VS Code theme guide</a>
+        {% endcall %}
+        {% call target('neovim', 'Neovim') %}
+        <p>Keep the filename and move it into the <code>colors</code> folder of your Neovim config. Run <code>:colorscheme {{ theme.slug }}-{{ mode }}-neovim</code>.</p>
+        <a href="https://neovim.io/doc/user/syntax.html#%3Acolorscheme">Neovim colorscheme help</a>
+        {% endcall %}
+      </div>
+    </section>
+
+    <section class="downloads-group" aria-labelledby="terminals">
+      <h2 id="terminals">Terminals</h2>
+      <div class="download-grid">
+        {% call target('alacritty', 'Alacritty') %}
+        <p>Add the file path to the <code>import</code> array under <code>[general]</code> in <code>alacritty.toml</code>.</p>
+        <a href="https://alacritty.org/config-alacritty.html">Alacritty configuration</a>
+        {% endcall %}
+        {% call target('kitty', 'Kitty') %}
+        <p>Save the file alongside <code>kitty.conf</code> and add an <code>include {{ theme.slug }}-{{ mode }}-kitty.conf</code> line to your config.</p>
+        <a href="https://sw.kovidgoyal.net/kitty/conf/#include">Kitty configuration</a>
+        {% endcall %}
+        {% call target('windows-terminal', 'Windows Terminal') %}
+        <p>Add the downloaded object to the <code>schemes</code> array in Windows Terminal settings. Select <strong>{{ theme.name }} {{ mode|title }}</strong> as the profile color scheme.</p>
+        <a href="https://learn.microsoft.com/windows/terminal/customize-settings/color-schemes">Windows Terminal schemes</a>
+        {% endcall %}
+        {% call target('iterm2', 'iTerm2') %}
+        <p>Open <strong>Settings → Profiles → Colors → Color Presets</strong>, import the file, then select the imported preset.</p>
+        <a href="https://iterm2.com/documentation-preferences-profiles-colors.html">iTerm2 color presets</a>
+        {% endcall %}
+        {% call target('wezterm', 'WezTerm') %}
+        <p>Put the TOML file in <code>~/.config/wezterm/colors/</code> or the <code>colors</code> folder beside <code>wezterm.exe</code>. Set <code>config.color_scheme</code> to the name in the file’s metadata.</p>
+        <a href="https://wezterm.org/config/appearance.html#defining-a-color-scheme-in-a-separate-file">WezTerm color schemes</a>
+        {% endcall %}
+      </div>
+    </section>
+
+    <section class="downloads-group" aria-labelledby="web-data">
+      <h2 id="web-data">Web and data</h2>
+      <p>For tonal ramps, contrast checks, or chart templates, <a href="{{ url_for('theme_design', slug=theme.slug, mode=linked_mode, _anchor='design-files') }}">browse Design guide files</a>.</p>
+      <div class="download-grid">
+        {% call target('css', 'CSS') %}
+        <p>Include the stylesheet in your website and use the <code>--evergreen-…</code> custom properties in your styles.</p>
+        {% endcall %}
+        {% call target('json', 'Palette JSON') %}
+        <p>Read the semantic color roles in scripts, design tools, and custom templates.</p>
+        {% endcall %}
+      </div>
+    </section>
+
+  </div>
+
+  <details class="download-validation">
+    <summary>Application verification</summary>
+    <p>Light and dark files were tested in VS Code 1.146.0, Alacritty 0.16.1, Neovim 0.11.6, and WezTerm build 20240203-110809-5046fc22. The Neovim scheme covers built-in editor and syntax highlights.</p>
+    <p>The iTerm2 color preset was checked as a file. Import on macOS is still unverified.</p>
+  </details>
+
+  {% if theme.photos %}
+  <section class="downloads-group" aria-labelledby="wallpapers">
+    <h2 id="wallpapers">Wallpapers</h2>
+    {% include '_wallpaper_gallery.html' %}
+  </section>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='file-explorer.js') }}"></script>{% endblock %}
+
+{% macro target(kind, application) %}
+{% if kind in formats %}
+<article class="panel download-card">
+  <div class="download-card-heading">
+    <h3>{{ application }}</h3>
+    <code class="download-file">.{{ formats[kind] }}</code>
+  </div>
+  <div class="download-instructions">{{ caller() }}</div>
+  <a class="button primary" href="{{ url_for('export', slug=theme.slug, kind=kind, mode=mode) }}" aria-label="Download {{ application }}" data-export="{{ kind }}">Download</a>
+</article>
+{% endif %}
+{% endmacro %}

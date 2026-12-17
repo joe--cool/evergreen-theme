@@ -1,0 +1,15 @@
+{% from "_file_explorer.html" import file_explorer with context %}
+<section class="downloads-group" id="download-files" aria-label="Download file preview" data-file-explorer data-selected-format="{{ selected_format or '' }}"{% if files and files.use_file_query %} data-selected-file="{{ files.current.key }}"{% endif %}>
+  <p class="file-explorer-status" role="status" data-file-status></p>
+  <details class="file-preview-disclosure panel" data-file-disclosure{% if preview_open %} open{% endif %}>
+    <summary>Preview files</summary>
+    <p class="help">Choose a format to see the files it includes.</p>
+    <nav class="file-format-list" aria-label="Download formats">
+      {% set choices = application_formats + (('wallpapers', 'Wallpapers'),) if theme.photos else application_formats %}
+      {% for choice, label in choices %}
+        <a class="button" href="{{ url_for(request.endpoint, mode=linked_mode, format=choice, _anchor='download-files', **request.view_args) }}"{% if choice == selected_format %} aria-current="true"{% endif %} data-file-choice>{{ label }}</a>
+      {% endfor %}
+    </nav>
+    {{ file_explorer(files, 'download-files', 'wallpaper' if selected_format == 'wallpapers' else 'VS Code ZIP' if selected_format == 'vscode' else dict(application_formats)[selected_format]) }}
+  </details>
+</section>

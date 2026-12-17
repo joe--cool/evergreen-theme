@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% from "_theme_ui.html" import palette_style, preview, modes with context %}
+{% from "_publication.html" import state_names, action_names %}
+{% set draft_appearance = initial_mode %}
+{% set brand_colors = theme[initial_mode] %}
+{% block title %}{{ theme.name }} · Evergreen Theme Studio{% endblock %}
+{% block browser_color %}{{ default_theme[site_appearance].background }}{% endblock %}
+{% block body_attributes %} class="entry-theme studio-shell" data-appearance="{{ site_appearance }}" style="{{ palette_style(default_theme[site_appearance]) }}"{% endblock %}
+{% block head %}
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='library.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='studio-palette.css') }}">
+{% endblock %}
+{% block content %}
+<div class="wrap" data-editor data-preview-mode="{{ initial_mode }}" data-publication-states='{{ state_names|tojson }}' data-publication-labels='{{ action_names|tojson }}'>
+  <header class="editor-heading">
+    <div class="editor-title"><p class="kicker"><a href="/#library">Theme library</a> / Studio</p><h1>{{ theme.name }}</h1><p class="theme-state" data-visibility>{{ state_names[theme.publication_status] }}</p></div>
+    {% if is_admin or signed_in %}
+    <div class="actions">
+      {% if is_admin %}<a href="{{ url_for('admin') }}">Administration</a>{% endif %}
+      {% if signed_in %}<form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="text-button">Sign out</button></form>{% endif %}
+    </div>
+    {% endif %}
+  </header>
+  <div class="editor-toolbar">
+    <div class="editor-actions">
+      <div class="studio-preview-controls">
+        <span class="studio-mode-label" aria-hidden="true">Preview</span>
+        {{ modes(initial_mode, 'Preview appearance') }}
+        <a class="studio-preview-jump" href="#live-preview">Jump to preview</a>
+      </div>
+      <div class="actions"><a class="button" href="{{ url_for('show_public', slug=theme.slug, mode=initial_mode) }}" data-theme-mode>View theme page</a><button type="submit" form="theme-settings" class="button primary" data-save>Save theme</button></div>
+    </div>
+    <p class="feedback" data-status role="status"></p>
+  </div>
+  <div class="workspace">
+    <section class="panel studio-preview" id="live-preview" aria-labelledby="studio-preview-title">
+      <h2 class="section-label" id="studio-preview-title">Live preview</h2>
+      <div class="studio-artwork-picker" data-artwork-picker data-appearance="{{ initial_mode }}" style="{{ palette_style(theme[initial_mode]) }}">
+        <label for="studio-artwork">
+          Artwork
+          <svg class="studio-artwork-miniature" viewBox="0 0 1000 390" aria-hidden="true" focusable="false"><use href="#studio-artwork-scene" width="1000" height="390"/></svg>
+        </label>
+        <select id="studio-artwork" name="art" form="theme-settings">
+          {% for key, artwork in art_registry.items() %}
+          <option value="{{ key }}"{% if key == theme.art %} selected{% endif %}>{{ artwork.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      {{ preview(theme, art_template, mode=initial_mode, artwork_id='studio-artwork-scene') }}
+      {% for key, artwork in art_registry.items() %}
+      <template data-art-option="{{ key }}">{% include artwork.template %}</template>
+      {% endfor %}
+    </section>
+    <div class="stack studio-tools">
+      <section class="panel" aria-labelledby="palettes">
+        <h2 class="section-label" id="palettes">Palette</h2>
+        <p class="help">Apply a suggestion to replace both draft palettes, then save to keep the colors.</p>
+        {% include "_studio_suggestions.html" %}
+        <p class="help" data-studio-js-note>Enable JavaScript to apply suggestions or edit palette colors.</p>
+        <div class="palette-grid" data-palette></div>
+        <p class="help feedback" data-contrast aria-live="polite"></p>
+        <p class="help" data-origin aria-live="polite"></p>
+      </section>
+      <section class="panel">
+        <h2 class="section-label">Image sampler</h2>
+        <p class="help">Choose a color role above, then tap or click a point on any uploaded image. Use the sampled swatches or hex input with your keyboard.</p>
+        <label>Image<select data-image-select>
+          {% for photo in theme.photos %}<option value="{{ photo.url }}">{{ photo.slug }} · {{ photo.role }}</option>{% endfor %}
+        </select></label>
+        {% if theme.photos %}<img data-sampling-image class="sampling-image" src="{{ theme.photos[0].url }}" alt="Selected source image for color sampling">{% endif %}
+        <p class="help" data-sample-status aria-live="polite"></p>
+      </section>
+      <details class="panel">
+        <summary id="add-images">Add images</summary>
+        <form action="/themes/{{ theme.slug }}/photos" method="post" enctype="multipart/form-data" class="create-form" data-photo-form>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label>Purpose<select name="role"><option value="inspiration">Inspiration for palette suggestions</option><option value="wallpaper">Wallpaper candidate only</option></select></label>
+          <label>Images<input name="photos" required type="file" accept="image/jpeg,image/png,image/webp" multiple data-photos></label>
+          <label class="camera-button">Use the camera<input type="file" accept="image/*" capture="environment" data-camera></label>
+          <p class="help" data-file-list aria-live="polite">Save any palette edits before adding images.</p>
+          <button class="button">Add images</button>
+        </form>
+      </details>
+    </div>
+    <div class="stack studio-settings">
+      <form class="panel stack" id="theme-settings">
+        <h2 class="section-label">Theme settings</h2>
+        <label>Name<input name="name" value="{{ theme.name }}" maxlength="80" required></label>
+        <label>Description<textarea name="description" rows="3" maxlength="2000">{{ theme.description }}</textarea></label>
+        <fieldset class="studio-library-accents" aria-describedby="studio-library-accent-help">
+          <legend>Library accents</legend>
+          <p class="help" id="studio-library-accent-help">Accent is always included. Choose up to two other palette roles and save the theme to update its Library card and filters.</p>
+          <p class="studio-library-primary"><span class="library-accent-swatch" data-library-primary style="--accent-swatch:{{ theme[initial_mode].accent }}" aria-hidden="true"></span> Accent</p>
+          {% set selected_roles = theme.library_accents|default([]) %}
+          {% for i in range(2) %}
+          {% set selected = selected_roles[i]|default('') %}
+          <div class="studio-library-choice">
+            <label for="library-accent-{{ i }}">Optional accent {{ i + 1 }}</label>
+            <select id="library-accent-{{ i }}" name="library_accents">
+              <option value="">None</option>
+              {% for role in library_accent_roles %}
+              <option value="{{ role }}"{% if selected == role %} selected{% elif role in selected_roles %} disabled{% endif %}>{{ role|capitalize }}</option>
+              {% endfor %}
+            </select>
+            <span class="library-accent-swatch" data-library-swatch{% if selected %} style="--accent-swatch:{{ theme[initial_mode][selected] }}"{% else %} hidden{% endif %} aria-hidden="true"></span>
+          </div>
+          {% endfor %}
+        </fieldset>
+        <details{% if theme.publication_status != 'draft' %} open{% endif %}>
+          <summary>Publishing and wallpapers</summary>
+          <p class="help">Visibility: <strong data-visibility>{{ state_names[theme.publication_status] }}</strong></p>
+          {% if publication_policy == 'private-only' %}
+          <p class="help">Site policy keeps custom themes private.</p>
+          {% elif publication_policy == 'admin-approval' and not is_admin %}
+          <p class="help">An administrator approves publication requests. Saving changes to a public theme or adding images returns it to review and hides its public page until approval.</p>
+          {% else %}
+          <p class="help">Saving changes to a public theme updates its public page. Only images you explicitly share as wallpapers appear there.</p>
+          {% endif %}
+          <label data-publication-control{% if not theme.publication_actions %} hidden{% endif %}>Publication action
+            <select name="publication_action">
+              <option value="">Keep current visibility</option>
+              {% for action in theme.publication_actions %}<option value="{{ action }}">{{ action_names[action] }}</option>{% endfor %}
+            </select>
+          </label>
+          <label>Custom domain<input name="domain" value="{{ theme.domain or '' }}" placeholder="example.org" maxlength="253" autocapitalize="none" spellcheck="false"></label>
+          <p class="help">Optional. Point its DNS and HTTPS reverse proxy to this Evergreen Theme instance.</p>
+          <div class="photo-settings">
+            {% for photo in theme.photos %}
+            <div class="photo-option" data-photo="{{ photo.slug }}">
+              <div class="photo-thumb"><img src="{{ photo.thumbnail }}" alt="" loading="lazy"></div>
+              <div>
+                <p class="help">{{ photo.slug }} · {{ photo.role }}</p>
+                <label><input type="checkbox" data-wallpaper {% if photo.wallpaper %}checked{% endif %}> Share as wallpaper</label>
+                <label>Credit or ownership statement<input data-attribution value="{{ photo.attribution }}" maxlength="500" placeholder="Creator, source, and license"></label>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </details>
+      </form>
+      <section class="panel">
+        <h2 class="section-label">Download</h2>
+        <p class="help">Downloads use the saved colors and the selected light or dark mode. Save your edits before exporting.</p>
+        <div class="actions">
+          <a class="button" href="{{ url_for('theme_downloads', slug=theme.slug, mode=initial_mode) }}" data-theme-mode>Browse downloads</a>
+          <a class="button" href="{{ url_for('theme_design', slug=theme.slug, mode=initial_mode) }}" data-theme-mode>Design guide</a>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+<script id="theme-data" type="application/json">{{ theme|tojson }}</script>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='photos.js') }}" defer></script><script src="{{ url_for('static', filename='colors.js') }}" defer></script><script src="{{ url_for('static', filename='theme.js') }}" defer></script>{% endblock %}

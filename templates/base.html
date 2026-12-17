@@ -1,0 +1,63 @@
+<!doctype html>
+{% from '_brand_tree.html' import brand_tree %}
+{% set page_mode = theme_appearance|default(appearance|default(site_appearance)) %}
+{% set next_mode = 'light' if page_mode == 'dark' else 'dark' %}
+{% set mode_label = 'Switch to ' ~ next_mode ~ ' mode' %}
+{% set mark = brand_tree(brand_colors|default(default_theme[appearance|default(site_appearance)])) %}
+<html lang="en" data-page-appearance="{{ page_mode }}"{% if follows_system_appearance %} data-follow-system-appearance{% endif %}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  {% if follows_system_appearance %}
+  <meta name="color-scheme" content="light dark">
+  <script src="{{ url_for('static', filename='appearance.js') }}"></script>
+  {% endif %}
+  <meta name="theme-color" content="{% block browser_color %}#192821{% endblock %}">
+  <title>{% block title %}Evergreen Theme{% endblock %}</title>
+  <link rel="icon" href="data:image/svg+xml,{{ mark|urlencode }}" type="image/svg+xml" data-theme-icon>
+  <link rel="stylesheet" href="{{ url_for('static', filename='evergreen.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body{% block body_attributes %}{% endblock %}>
+  <a class="skip" href="#main">Skip to content</a>
+  {% block header %}
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a href="{% block brand_href %}{{ url_for('index') if author_host else url_for('index', mode=linked_mode) }}{% endblock %}" class="brand"{% block brand_attributes %}{% endblock %}>{{ mark }} <span>Evergreen Theme</span></a>
+      {% if theme_appearance is defined %}
+      {% set format = request.args.get('format') %}
+      {% set file = request.args.get('file') %}
+      {% set files_anchor = 'design-files' if request.endpoint in ('design', 'theme_design') else 'download-files' %}
+      {% set mode_href = url_for(request.endpoint, mode=next_mode, format=format, file=file, remember_appearance=1, _anchor=files_anchor if format or file else none, **request.view_args) %}
+      {% elif appearance_links is defined %}
+      {% set mode_href = appearance_links[next_mode] %}
+      {% else %}
+      {% set mode_href = url_for(request.endpoint, appearance=next_mode, mode=draft_appearance|default(none), remember_appearance=1, **request.view_args) %}
+      {% endif %}
+      <a class="appearance-toggle" href="{{ mode_href }}" aria-label="{{ mode_label }}" title="{{ mode_label }}"
+        data-appearance-toggle data-next-mode="{{ next_mode }}"
+        {% if request.endpoint in ('theme_downloads', 'downloads', 'theme_design', 'design') %}data-explorer-mode{% endif %}
+        {% if draft_appearance is defined %}data-theme-mode{% endif %}>
+        <svg data-appearance-icon="light" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"{% if next_mode != 'light' %} hidden{% endif %}>
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+        </svg>
+        <svg data-appearance-icon="dark" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"{% if next_mode != 'dark' %} hidden{% endif %}>
+          <path d="M20.8 15.3A9 9 0 0 1 8.7 3.2a9 9 0 1 0 12.1 12.1z"/>
+        </svg>
+      </a>
+    </div>
+  </header>
+  {% endblock %}
+  <p class="wrap help" data-appearance-error role="status" hidden>Could not switch appearance. Try again.</p>
+  <main id="main" tabindex="-1">
+    {% with messages = get_flashed_messages() %}
+      {% for message in messages %}<p class="wrap feedback" role="status">{{ message }}</p>{% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer"><div class="wrap footer-inner"><span>Evergreen Theme</span><span>Made for fresh starts. Inspired by <a href="https://www.nordtheme.com/">Nord Theme</a>.</span></div></footer>
+  <script src="{{ url_for('static', filename='header.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

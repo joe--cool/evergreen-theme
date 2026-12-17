@@ -1,0 +1,130 @@
+{% extends "entry.html" %}
+{% from "_theme_ui.html" import palette_style %}
+{% block entry_hero_class %} home-hero{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='library.css') }}">{% endblock %}
+{% block entry_intro %}
+  <p class="kicker">A color theme studio</p>
+  <h1 id="entry-title">Fresh themes.<br><em>From your images.</em></h1>
+  <p class="hero-description">Turn a photograph, an AI-generated image, or original digital artwork into light and dark themes for the tools you use every day.</p>
+  <div class="actions" id="create" data-appearance-refresh="create-links">
+    {% set creation_paused = creation_enabled is defined and not creation_enabled and not can_create %}
+    {% set offer_sign_in = not can_author and allow_sign_in and not creation_paused %}
+    {% if can_create %}<a class="button primary" href="{{ url_for('create_theme', appearance=linked_mode) }}">Create a theme</a>
+    {% elif offer_sign_in %}<a class="button primary" href="{{ url_for('login', appearance=linked_mode, **{'continue': 'create'}) }}">Sign in to create</a>{% endif %}
+    <a class="button{% if not can_create and not offer_sign_in %} primary{% endif %}" href="#library">Explore the library</a>
+  </div>
+  {% if creation_paused %}<p class="help">New theme creation is paused.{% if can_author %} You can still edit your existing themes.{% endif %}</p>{% endif %}
+{% endblock %}
+{% block entry_below %}
+<section class="wrap section" id="library">
+  <div class="intro">
+    <h2>Theme library</h2>
+    <p>Open a theme to see its colors and download matching configurations.</p>
+    {% if is_admin or signed_in or allow_sign_in and (can_author or creation_enabled is defined and not creation_enabled) %}
+    <div class="actions">
+      {% if is_admin %}<a href="{{ url_for('admin') }}">Administration</a>{% endif %}
+      {% if signed_in %}
+      <form action="{{ url_for('logout') }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="text-button">Sign out</button></form>
+      {% elif allow_sign_in and (can_author or creation_enabled is defined and not creation_enabled) %}<a href="{{ url_for('login') }}">Sign in to an account</a>{% endif %}
+    </div>
+    {% endif %}
+  </div>
+  <form class="library-filters panel" method="get" action="{{ url_for('index', _anchor='library') }}" aria-describedby="accent-filter-help">
+    <input type="hidden" name="appearance" value="{{ appearance }}" data-appearance-field{% if not linked_mode %} disabled{% endif %}>
+    <div class="library-search">
+      <label for="theme-search">Search themes</label>
+      <input id="theme-search" type="search" name="q" value="{{ filters.get('q', '') }}" maxlength="80" aria-describedby="theme-search-hint">
+      {% if filters.get('name') %}
+      <input type="hidden" name="name" value="{{ filters.name }}">
+      {% endif %}
+    </div>
+    {{ swatch_filter('color', 'Accent color', color_families, filters.get('color', [])) }}
+    {{ swatch_filter('warmth', 'Warmth', warmths, filters.get('warmth', [])) }}
+    <div class="actions">
+      <button class="button" type="submit">Apply filters</button>
+      {% if filters %}
+      <a data-appearance-link="clear-filters" href="{{ url_for('index', appearance=linked_mode, _anchor='library') }}">Clear filters</a>
+      {% else %}
+      <button class="text-button" type="reset">Clear filters</button>
+      {% endif %}
+    </div>
+    <p class="help" id="accent-filter-help" data-appearance-refresh="filter-help"><span id="theme-search-hint">Matches theme names and descriptions.</span> Each group matches any selected option. Filters use the saved Library accents in {{ appearance|capitalize }} appearance.{% if filters.get('name') %} Name filter: {{ filters.name }}.{% endif %}</p>
+  </form>
+  <div data-appearance-refresh="library-results">
+  {% if cards %}
+  <p class="help library-count" role="status">{{ cards|length }} {{ 'theme' if cards|length == 1 else 'themes' }}</p>
+  <div class="theme-grid">
+    {% for card in cards %}{{ theme_card(card, appearance) }}{% endfor %}
+  </div>
+  {% else %}
+  <p class="feedback" role="status">No themes match these filters.</p>
+  {% endif %}
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='library.js') }}" defer></script>
+{% endblock %}
+{% macro theme_card(card, mode) %}
+  {% set paint = card.card_colors %}
+  <a class="theme-card" href="{{ url_for('show_public', slug=card.slug, mode=linked_mode) }}"
+     aria-labelledby="library-title-{{ card.slug }}"
+     style="{{ palette_style(card[mode]) }}--card-ink:{{ paint.ink }};--card-quiet:{{ paint.muted }};--strip-outline:{{ paint.outline }}">
+    {% if card.photos or card.preset %}
+    <div class="card-photo">
+      {% if card.photos %}<img src="{{ card.photos[0].thumbnail or card.photos[0].url }}" alt="" loading="lazy">
+      {% else %}<img src="{{ url_for('static', filename='photos/reflecting-rainier.jpg') }}" alt="" loading="lazy">{% endif %}
+    </div>
+    {% else %}
+    <div class="card-photo card-palette-preview" aria-hidden="true"></div>
+    {% endif %}
+    <div class="card-details">
+      <h3 class="card-title" id="library-title-{{ card.slug }}">{{ card.name }}</h3>
+      <div class="library-card-meta">
+        <span class="card-state">{{ 'Sample theme' if card.preset else 'Published' if card.published else 'Pending approval' if card.publication_status == 'pending' else 'Private draft' }}</span>
+        <span class="library-warmth">
+          <span class="library-key library-key-warmth-{{ card.accent_warmth }}" aria-hidden="true"></span>
+          {{ card.accent_warmth|capitalize }}
+        </span>
+      </div>
+      <div class="library-accents">
+        <span class="library-accents-label">Accents</span>
+        {% for family, value in card.accent_swatches.items() %}
+        <span class="library-accent" role="img" aria-label="{{ family|capitalize }} {{ 'primary' if loop.first else 'secondary' }} accent">
+          <span class="library-accent-swatch" style="--accent-swatch:{{ value }}" aria-hidden="true"></span>
+          {{ family|capitalize }}
+        </span>
+        {% endfor %}
+      </div>
+      <div class="library-core-strip" role="img" aria-label="Core palette: {% for role, value in paint.strip.items() %}{{ role|capitalize }} {{ value }}{{ ', ' if not loop.last }}{% endfor %}">
+        {% for role, value in paint.strip.items() %}<span style="background:{{ value }}" title="{{ role|capitalize }} {{ value }}"></span>{% endfor %}
+      </div>
+    </div>
+  </a>
+{% endmacro %}
+
+{% macro swatch_filter(name, title, choices, selected) %}
+<div class="library-filter-field">
+  <span class="library-filter-label">{{ title }}</span>
+  <details class="library-filter-group" data-filter-label="{{ title }}">
+    <summary aria-label="{{ title }}: {{ selected|map('capitalize')|join(', ') if selected else 'Any' }}">
+      <span class="library-filter-preview" aria-hidden="true">
+        {% for value in selected %}
+          <span class="library-key library-key-{{ name }}-{{ value }}"></span>
+        {% endfor %}
+        {% if selected|length < 2 %}{{ selected[0]|capitalize if selected else 'Any' }}{% endif %}
+      </span>
+    </summary>
+    <fieldset class="library-filter-options" aria-label="{{ title }}">
+      {% for value in choices %}
+      <label class="library-choice">
+        <input type="checkbox" name="{{ name }}" value="{{ value }}"{% if value in selected %} checked{% endif %}>
+        <span class="library-key library-key-{{ name }}-{{ value }}" aria-hidden="true"></span>
+        {{ value|capitalize }}
+      </label>
+      {% endfor %}
+      <button class="text-button library-facet-clear" type="button" data-facet-clear aria-label="Clear {{ title|lower }} selections" hidden>Clear selections</button>
+    </fieldset>
+  </details>
+</div>
+{% endmacro %}

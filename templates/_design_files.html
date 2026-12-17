@@ -1,0 +1,48 @@
+{% from "_file_explorer.html" import file_explorer with context %}
+{% set file_types = {'css': 'CSS tokens', 'json': 'Extended palette JSON', 'vega': 'Vega-Lite chart', 'plotly': 'Plotly for Python'} %}
+  <section class="design-section" aria-labelledby="design-files" data-file-explorer data-selected-format="{{ selected_format or '' }}"{% if files and files.use_file_query %} data-selected-file="{{ files.current.key }}"{% endif %}>
+    <h2 id="design-files">Files and examples</h2>
+    <p>Choose a file to use this theme’s colors on a website, in your own tools, or in a chart.</p>
+    <p class="file-explorer-status" role="status" data-file-status></p>
+    <nav class="design-file-grid" aria-label="Design file formats">
+      {% for choice, label in file_types.items() %}
+        <a class="button" href="{{ url_for(request.endpoint, mode=linked_mode, format=choice, _anchor='design-files', **request.view_args) }}"{% if choice == selected_format %} aria-current="true"{% endif %} data-file-choice>{{ label }}</a>
+      {% endfor %}
+    </nav>
+    {% if selected_format %}
+    <section class="panel design-file-panel" aria-labelledby="selected-design-file">
+      <h3 id="selected-design-file">{{ file_types[selected_format] }}</h3>
+      {% if selected_format == 'css' %}
+        <p>Add the file to your website, then use names such as <code>var(--evergreen-foreground)</code> in your styles.</p>
+      {% elif selected_format == 'json' %}
+        <p>The theme’s colors, ramps, contrast checks and chart palettes as data.</p>
+        <p>Read the file in your own script or tool. Start with <code>roles</code> for the main colors.</p>
+      {% elif selected_format == 'vega' %}
+        <p>A chart template with sample data and this theme’s colors.</p>
+        <p>Paste the downloaded file into <a href="https://vega.github.io/editor/#/custom/vega-lite">Vega Editor</a>. Replace the sample values with your own.</p>
+      {% else %}
+        <p>A Python script that draws example charts using this theme.</p>
+        <p>Install Plotly, then run the downloaded script to open the charts in your browser.</p>
+      {% endif %}
+      <div class="actions design-file-actions">
+        {% if selected_format == 'css' %}
+        <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascading_variables/Using_custom_properties">CSS custom properties</a>
+        {% elif selected_format == 'json' %}
+        <a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/JSON">JSON reference</a>
+        {% elif selected_format == 'vega' %}
+        <a href="https://vega.github.io/vega-lite/docs/">Vega-Lite documentation</a>
+        {% else %}
+        <a href="https://plotly.com/python/getting-started/">Plotly setup</a>
+        {% endif %}
+      </div>
+      {% if selected_format == 'plotly' %}
+      <details class="design-file-example">
+        <summary>Commands to run the Python example</summary>
+        <pre><code>python -m pip install plotly
+python {{ files.filename }}</code></pre>
+      </details>
+      {% endif %}
+      {{ file_explorer(files, 'design-files', file_types[selected_format]) }}
+    </section>
+    {% endif %}
+  </section>

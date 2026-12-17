@@ -1,0 +1,70 @@
+{% set uid = 'tidal-' ~ ('hero' if art_panorama else 'inset' if art_thumbnail else 'studio') %}
+<svg class="landscape" data-artwork="tidal-glass"{% if art_id %} id="{{ art_id }}"{% endif %} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 390" aria-hidden="true" focusable="false"
+  style="--tide-light:var(--scene-snow);--tide-shadow:color-mix(in srgb,var(--p-background) var(--scene-snow-weight,86%),var(--p-foreground));"
+  {% if art_panorama %}preserveAspectRatio="xMidYMid slice"{% elif art_thumbnail %}preserveAspectRatio="xMaxYMid slice"{% endif %}>
+  <defs>
+    <linearGradient id="{{ uid }}-water" x2=".87" y2=".69">
+      <stop stop-color="color-mix(in srgb,var(--p-surface) 84%,var(--p-blue))"/>
+      <stop offset=".38" stop-color="color-mix(in srgb,var(--p-cyan) 50%,var(--p-surface))"/>
+      <stop offset=".73" stop-color="color-mix(in srgb,var(--p-blue) 67%,var(--tide-shadow))"/>
+      <stop offset="1" stop-color="color-mix(in srgb,var(--p-cyan) 68%,var(--p-blue))"/>
+    </linearGradient>
+    <linearGradient id="{{ uid }}-shore" x2=".18" y2="1">
+      <stop stop-color="color-mix(in srgb,var(--p-green) 34%,var(--p-muted))"/>
+      <stop offset=".52" stop-color="color-mix(in srgb,var(--p-surface) 71%,var(--p-cyan))"/>
+      <stop offset="1" stop-color="color-mix(in srgb,var(--p-surface) 69%,var(--p-muted))"/>
+    </linearGradient>
+    <linearGradient id="{{ uid }}-ray" x1=".9" y1="0" x2=".18" y2="1">
+      <stop stop-color="var(--tide-light)" stop-opacity="0"/>
+      <stop offset=".47" stop-color="color-mix(in srgb,var(--tide-light) 82%,var(--p-yellow))" stop-opacity=".28"/>
+      <stop offset=".78" stop-color="var(--tide-light)" stop-opacity=".12"/>
+      <stop offset="1" stop-color="var(--tide-light)" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="{{ uid }}-contact">
+      <stop stop-color="var(--tide-shadow)" stop-opacity=".68"/>
+      <stop offset=".57" stop-color="var(--tide-shadow)" stop-opacity=".22"/>
+      <stop offset="1" stop-color="var(--tide-shadow)" stop-opacity="0"/>
+    </radialGradient>
+    {% for role in ('green', 'cyan', 'purple') %}
+    <radialGradient id="{{ uid }}-{{ role }}" cx=".34" cy=".22" r=".82">
+      <stop stop-color="color-mix(in srgb,var(--tide-light) 68%,var(--p-{{ role }}))" stop-opacity=".86"/>
+      <stop offset=".32" stop-color="var(--p-{{ role }})" stop-opacity=".46"/>
+      <stop offset=".73" stop-color="var(--p-{{ role }})" stop-opacity=".82"/>
+      <stop offset=".91" stop-color="color-mix(in srgb,var(--p-{{ role }}) 24%,var(--tide-shadow))" stop-opacity=".64"/>
+      <stop offset="1" stop-color="color-mix(in srgb,var(--tide-light) 57%,var(--p-{{ role }}))" stop-opacity=".74"/>
+    </radialGradient>
+    {% endfor %}
+    <pattern id="{{ uid }}-sand" patternUnits="userSpaceOnUse" width="67" height="40">
+      <path d="M8 6h1m4 21h2m16-13h1m10 23h2m15-7h1m-5-25h1" fill="none" stroke="var(--tide-shadow)" stroke-linecap="round" opacity=".25"/>
+      <path d="M8 7h1m19 14h1m19-15h2m17 31h1M49 30h1" fill="none" stroke="var(--tide-light)" stroke-linecap="round" opacity=".41"/>
+    </pattern>
+  </defs>
+  <path d="M0 0h1000v390H0z" fill="url(#{{ uid }}-water)"/>
+  <path d="M0 154c153-42 292-58 434-18 168 48 393 8 566-60v60c-173 70-390 105-548 66-166-41-296-23-452 25z"
+    fill="var(--p-blue)" opacity=".23"/>
+  <path d="M0 216c146-36 255-72 409-43 119 22 201 28 316-10s186-38 275-43m-1000 125c206-81 287-61 405-41 136 23 198 46 354-7 90-31 160-36 241-31"
+    fill="none" stroke="var(--tide-light)" stroke-width="2" opacity=".22"/>
+  <path d="M0 288c176-34 235-94 405-82 170 12 244 63 393 27 81-19 141-46 202-42v199H0z" fill="url(#{{ uid }}-shore)"/>
+  <path d="M0 288c176-34 235-94 405-82 170 12 244 63 393 27 81-19 141-46 202-42" fill="none" stroke="var(--tide-light)" stroke-width="4" opacity=".49"/>
+  <path d="M0 304c185-47 246-92 411-77 182 17 218 58 393 28 85-15 126-43 196-48v183H0z" fill="url(#{{ uid }}-sand)"/>
+  <path d="M252 267c59-22 128-28 186-23m-127 55c69-20 128-29 180-24m203 30c85 3 146-20 226-39m-551 83 50-3"
+    fill="none" stroke="var(--p-muted)" stroke-width="1.5" stroke-linecap="round" opacity=".47"/>
+  <path d="M388 318 724 24h92L474 342z" fill="url(#{{ uid }}-ray)"/>
+  <g transform="translate(568 294) scale(1.19) translate(-584 -296)">
+    <ellipse cx="531" cy="324" rx="58" ry="9" fill="url(#{{ uid }}-contact)" transform="rotate(6 531 324)"/>
+    <ellipse cx="571" cy="300" rx="69" ry="11" fill="url(#{{ uid }}-contact)"/>
+    <ellipse cx="649" cy="330" rx="65" ry="9" fill="url(#{{ uid }}-contact)"/>
+    <path d="M480 293c7-13 23-25 38-24 12 1 32 6 37 19 8 18-15 35-35 38-21 2-50-14-40-33z"
+      fill="url(#{{ uid }}-green)" stroke="color-mix(in srgb,var(--p-green) 66%,var(--tide-shadow))" stroke-width="1.3"/>
+    <path d="M539 263c17-11 40-13 56-4 18 10 24 29 13 42-12 15-56 14-75-9-11-12-6-20 6-29z"
+      fill="url(#{{ uid }}-cyan)" stroke="color-mix(in srgb,var(--p-cyan) 66%,var(--tide-shadow))" stroke-width="1.3"/>
+    <path d="M598 305c8-21 34-45 57-45 15 0 31 19 26 36-7 21-26 37-50 38-18 0-38-15-33-29z"
+      fill="url(#{{ uid }}-purple)" stroke="color-mix(in srgb,var(--p-purple) 66%,var(--tide-shadow))" stroke-width="1.3"/>
+    <path d="M485 292c8-12 23-21 34-20 7 1 13 2 20 6m-8-7c15-10 41-17 58-10m15 41c10-15 21-26 38-35m8-3q12-2 17 8"
+      fill="none" stroke="var(--tide-light)" stroke-width="2.2" stroke-linecap="round" opacity=".72"/>
+    <path d="M491 307q28 15 46-9m8-18q18-12 40-5m27 38q12-6 25-5m-79-18 8-4m60 9 9-4"
+      fill="none" stroke="var(--tide-light)" stroke-width="2.7" stroke-linecap="round" opacity=".34"/>
+    <path d="M502 283h1m10 15h2m18 4h1m32-29h1m8 16h1m17-14h1m27 18h1m15 9h1m15-19h2"
+      fill="none" stroke="var(--tide-light)" stroke-width="1.6" stroke-linecap="round" opacity=".52"/>
+  </g>
+</svg>

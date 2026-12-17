@@ -1,0 +1,25 @@
+{
+  "name": {{ label|tojson }},
+  "type": "{{ mode }}",
+  "colors": {
+    "editor.background": "{{ c.background }}",
+    "editor.foreground": "{{ c.foreground }}",
+    "editorCursor.foreground": "{{ c.accent }}",
+    "editor.selectionBackground": "{{ c.accent }}22",
+    "sideBar.background": "{{ c.surface }}",
+    "sideBar.foreground": "{{ c.foreground }}",
+    "activityBar.background": "{{ c.background }}",
+    "statusBar.background": "{{ c.accent }}",
+    "statusBar.foreground": "{{ c.background }}",
+    "focusBorder": "{{ c.accent }}"
+  },
+  "tokenColors": [
+    {"scope":"comment","settings":{"foreground":"{{ c.muted }}","fontStyle":"italic"}},
+    {"scope":"string","settings":{"foreground":"{{ c.green }}"}},
+    {"scope":"keyword, storage","settings":{"foreground":"{{ c.purple }}"}},
+    {"scope":"entity.name.function","settings":{"foreground":"{{ c.blue }}"}},
+    {"scope":"constant.numeric","settings":{"foreground":"{{ c.orange }}"}},
+    {"scope":"entity.name.type","settings":{"foreground":"{{ c.cyan }}"}},
+    {"scope":"invalid","settings":{"foreground":"{{ c.red }}"}}
+  ]
+}

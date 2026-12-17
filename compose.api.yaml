@@ -1,0 +1,17 @@
+# Opt-in local limiter for the public read API. Use with compose.yaml.
+services:
+  evergreen:
+    environment:
+      EVERGREEN_API_LIMIT_STORAGE: valkey://limiter:6379/0
+    networks:
+      - default
+      - api-limiter
+  limiter:
+    image: valkey/valkey:8.1.13-alpine
+    command: ["valkey-server", "--save", "", "--appendonly", "no", "--maxmemory", "64mb", "--maxmemory-policy", "noeviction"]
+    restart: unless-stopped
+    networks:
+      - api-limiter
+networks:
+  api-limiter:
+    internal: true
